@@ -1,0 +1,481 @@
+[
+  {
+    "tool_id": "bm3d",
+    "tool": "BM3D (bm3d package)",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\mr_noise.nii.gz",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\bm3d\\image.nii.gz",
+    "output_exists": true,
+    "output_sha256": "f0811e874014cad62faacdb29ae7f27791bcc96364e6f39f96a37bf20b57092e",
+    "wall_time_s": 18.9348,
+    "peak_rss_mib": 121.4,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "bm3d": "4.0.3"
+      }
+    },
+    "output_grid": {
+      "size_xyz_voxels": [
+        48,
+        48,
+        40
+      ],
+      "spacing_xyz_mm": [
+        1.100000023841858,
+        1.2999999523162842,
+        2.0
+      ],
+      "origin_lps_mm": [
+        20.0,
+        12.0,
+        8.0
+      ],
+      "direction_lps": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "same_grid_as_input": true
+    },
+    "detection_count": null,
+    "landmark_count": null,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "bm4d",
+    "tool": "BM4D (bm4d package)",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\ct_noise.nii.gz",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\bm4d\\image.nii.gz",
+    "output_exists": true,
+    "output_sha256": "c20e2d0ca85fb8ee058b419ac3a014e552104be3be0a728a32991ed4f788c9a0",
+    "wall_time_s": 2.0927,
+    "peak_rss_mib": 115.8,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "bm4d": "4.2.5",
+        "scipy": "1.15.3"
+      }
+    },
+    "output_grid": {
+      "size_xyz_voxels": [
+        32,
+        24,
+        8
+      ],
+      "spacing_xyz_mm": [
+        1.0,
+        1.5,
+        2.0
+      ],
+      "origin_lps_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "direction_lps": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "same_grid_as_input": true
+    },
+    "detection_count": null,
+    "landmark_count": null,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "cepha29_onnx",
+    "tool": "CEPHA29 INT8 ONNX",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\ceph.png",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\cepha29_onnx\\predictions.json",
+    "output_exists": true,
+    "output_sha256": "52b109ec230fefb5d25d9ed78d87183b387be0b11a12acda8ea9e751ebd2e18b",
+    "wall_time_s": 0.5122,
+    "peak_rss_mib": 268.7,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "onnxruntime": "1.32.0",
+        "scipy": "1.15.3"
+      }
+    },
+    "output_grid": {},
+    "detection_count": null,
+    "landmark_count": 29,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "monai_luna16",
+    "tool": "MONAI LUNA16 RetinaNet Bundle",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\lung_roi.nii.gz",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\monai_luna16_roi\\predictions.json",
+    "output_exists": true,
+    "output_sha256": "5e4d0bafc32195c97dc6085930c391abf5b850d310d3b09ddc8530e42a0909c0",
+    "wall_time_s": 1.0867,
+    "peak_rss_mib": 738.2,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "2.4.6",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.5.0",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "monai": "1.6.2",
+        "torch": "2.12.0+cpu"
+      }
+    },
+    "output_grid": {},
+    "detection_count": 4,
+    "landmark_count": null,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "polyp_yolo26s",
+    "tool": "Ultralytics YOLO",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\polyp_image.png",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\polyp_yolo26s\\predictions.json",
+    "output_exists": true,
+    "output_sha256": "684d88e59eb357f952a0fe5bc917d1315793653e1c701718d7ffd87d299754bc",
+    "wall_time_s": 1.806,
+    "peak_rss_mib": 478.2,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "2.4.6",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.5.0",
+        "Pillow": "12.2.0",
+        "psutil": "7.2.2",
+        "ultralytics": "8.4.226",
+        "torch": "2.12.0+cpu"
+      }
+    },
+    "output_grid": {},
+    "detection_count": 1,
+    "landmark_count": null,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "sitk_bspline_baseline",
+    "tool": "SimpleITK bspline",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\mr_thick.nii.gz",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\sitk_bspline\\image.nii.gz",
+    "output_exists": true,
+    "output_sha256": "09f5d8b78a1d9bdc48f15303285b9b2bf5bcbb3a3a3c48e5d095b85306718ac1",
+    "wall_time_s": 0.0569,
+    "peak_rss_mib": 60.9,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2"
+      }
+    },
+    "output_grid": {
+      "size_xyz_voxels": [
+        64,
+        64,
+        64
+      ],
+      "spacing_xyz_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origin_lps_mm": [
+        27.1500244140625,
+        21.560823440551758,
+        -32.730709075927734
+      ],
+      "direction_lps": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "same_grid_as_input": false
+    },
+    "detection_count": null,
+    "landmark_count": null,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "sitk_diffusion",
+    "tool": "SimpleITK diffusion",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\ct_noise.nii.gz",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\sitk_diffusion\\image.nii.gz",
+    "output_exists": true,
+    "output_sha256": "0ebbe57c6a261668238ecf62f1e3984d4d1c38ab6d3f5f6e4455df67a644e66b",
+    "wall_time_s": 0.0331,
+    "peak_rss_mib": 61.3,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2"
+      }
+    },
+    "output_grid": {
+      "size_xyz_voxels": [
+        32,
+        24,
+        8
+      ],
+      "spacing_xyz_mm": [
+        1.0,
+        1.5,
+        2.0
+      ],
+      "origin_lps_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "direction_lps": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "same_grid_as_input": true
+    },
+    "detection_count": null,
+    "landmark_count": null,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "sitk_n4",
+    "tool": "SimpleITK n4",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\mr_bias.nii.gz",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\sitk_n4\\image.nii.gz",
+    "output_exists": true,
+    "output_sha256": "8b87183c29ccbe7a743931fdef220aa12c2a2ae29ec4395ddd98b6a0da1432c0",
+    "wall_time_s": 0.6962,
+    "peak_rss_mib": 66.7,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2"
+      }
+    },
+    "output_grid": {
+      "size_xyz_voxels": [
+        48,
+        48,
+        40
+      ],
+      "spacing_xyz_mm": [
+        1.100000023841858,
+        1.2999999523162842,
+        2.0
+      ],
+      "origin_lps_mm": [
+        20.0,
+        12.0,
+        8.0
+      ],
+      "direction_lps": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "same_grid_as_input": true
+    },
+    "detection_count": null,
+    "landmark_count": null,
+    "quality": {
+      "status": "not_evaluated",
+      "metrics": {}
+    }
+  },
+  {
+    "tool_id": "totalsynth",
+    "tool": "TotalSynth via ImpactSynth",
+    "input": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\synthrad_case2\\mr_impact_registered.nii.gz",
+    "output": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\totalsynth_synthrad_case2\\prediction\\ImpactSynth\\Output\\P000\\sCT.nii.gz",
+    "output_exists": true,
+    "output_sha256": "ff60b37d8eb47d54abbfffc12220e35784f90b14ac64111c7663689e88802bcd",
+    "wall_time_s": 134.7661,
+    "peak_rss_mib": 2615.4,
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "2.4.6",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.5.0",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "impact-synth-konfai": "1.9.0",
+        "konfai": "1.9.0",
+        "torch": "2.12.0+cpu"
+      }
+    },
+    "output_grid": {
+      "size_xyz_voxels": [
+        224,
+        262,
+        167
+      ],
+      "spacing_xyz_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origin_lps_mm": [
+        -107.0,
+        -64.5999984741211,
+        54.0
+      ],
+      "direction_lps": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "same_grid_as_input": true
+    },
+    "detection_count": null,
+    "landmark_count": null,
+    "quality": {
+      "dataset": "SynthRAD2023 training case 1BC021, fixed 96x96x24 crop and provided mask",
+      "evaluation": "TotalSynth full-volume output resampled in physical space onto paired CT crop grid with linear interpolation; metrics only where crop mask>0",
+      "model": "TotalSynth via ImpactSynth",
+      "parameters": {
+        "mode": "MR",
+        "ensemble": 5,
+        "tta": 0,
+        "max_voxels": 100000,
+        "cpu_threads": 2
+      },
+      "prediction_sha256": "ff60b37d8eb47d54abbfffc12220e35784f90b14ac64111c7663689e88802bcd",
+      "paired_crop_grid": {
+        "size_xyz": [
+          96,
+          96,
+          24
+        ],
+        "spacing_xyz_mm": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_lps_mm": [
+          53.0,
+          126.4000015258789,
+          125.0
+        ],
+        "direction_lps": [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "metrics": {
+        "totalsynth": {
+          "mae_hu": 11.21622956520743,
+          "rmse_hu": 36.52635868585752,
+          "n_voxels": 221184
+        },
+        "constant_40_hu_baseline": {
+          "mae_hu": 16.71027289496528,
+          "rmse_hu": 70.98945821986,
+          "n_voxels": 221184
+        }
+      },
+      "quality_status": "single-case exploratory improvement over constant baseline on this fixed crop; not a general model approval",
+      "limitations": [
+        "one paired case and one small crop only",
+        "training-split sample; overlap with upstream development data is unknown",
+        "HU and registration errors may dominate",
+        "not clinical, radiotherapy-planning, dose-calculation, or diagnostic evidence"
+      ]
+    }
+  }
+]

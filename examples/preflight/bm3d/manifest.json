@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "task": "restoration",
+  "tool": {
+    "name": "BM3D (bm3d package)",
+    "version": "SimpleITK 2.5.8",
+    "checkpoint_sha256": null,
+    "id": "bm3d"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\mr_noise.nii.gz",
+    "format": "nii.gz",
+    "sha256": "4823ea9e51817ebfc5d73d98f34cf14d77fccbdc795a222a1f78b0218407006f",
+    "size_xyz_voxels": [
+      48,
+      48,
+      40
+    ],
+    "spacing_xyz_mm": [
+      1.100000023841858,
+      1.2999999523162842,
+      2.0
+    ],
+    "origin_lps_mm": [
+      20.0,
+      12.0,
+      8.0
+    ],
+    "direction_lps": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      0.029024314135313034,
+      125.14519500732422
+    ],
+    "all_finite": true
+  },
+  "preprocessing": [],
+  "parameters": {
+    "sigma_input_units": 4.0,
+    "slice_axis": "axial (z)",
+    "intensity_unit": "arbitrary_mri_units"
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\bm3d\\image.nii.gz",
+    "format": "nii.gz",
+    "sha256": "f0811e874014cad62faacdb29ae7f27791bcc96364e6f39f96a37bf20b57092e",
+    "coordinate_system": "LPS physical geometry preserved by SimpleITK",
+    "units": "arbitrary_mri_units",
+    "fields": [
+      "float32 voxel array",
+      "size",
+      "spacing_mm",
+      "origin_mm",
+      "direction"
+    ],
+    "size_xyz_voxels": [
+      48,
+      48,
+      40
+    ],
+    "spacing_xyz_mm": [
+      1.100000023841858,
+      1.2999999523162842,
+      2.0
+    ],
+    "origin_lps_mm": [
+      20.0,
+      12.0,
+      8.0
+    ],
+    "direction_lps": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -0.13968504965305328,
+      120.51390075683594
+    ],
+    "all_finite": true,
+    "same_grid_as_input": true
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 18.9348,
+    "peak_rss_mib": 121.4,
+    "python": "3.11.9",
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "bm3d": "4.0.3"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "BM3D filters slices independently; it does not model through-plane correlations.",
+    "Upstream BM3D package is restricted to non-commercial scientific and educational use; verify current terms before reuse."
+  ]
+}

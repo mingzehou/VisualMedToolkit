@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "task": "landmark_localization",
+  "tool": {
+    "name": "CEPHA29 INT8 ONNX",
+    "version": "1.32.0",
+    "checkpoint": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\cache\\focused\\cepha.onnx",
+    "checkpoint_sha256": "f7f1db9cc2de37c0fa94dab431d7d3446d1d8ffc62fa92e6610c2380af83080d",
+    "id": "cepha29_onnx"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\ceph.png",
+    "format": "png",
+    "sha256": "da30f3a512fc34e9085126c1843b8b769e43e697e3a00bb413f22f28b482cbd6",
+    "width_px": 1935,
+    "height_px": 2400,
+    "channels": "RGB"
+  },
+  "preprocessing": [
+    "RGB conversion",
+    "bilinear resize to 768x768",
+    "ImageNet mean/std normalization"
+  ],
+  "parameters": {
+    "device": "cpu",
+    "heatmap_size": [
+      192,
+      192
+    ],
+    "decoder": "DARK, Gaussian sigma 2"
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\cepha29_onnx\\predictions.json",
+    "format": "json",
+    "coordinate_system": "image_pixel; origin top-left; x right; y down",
+    "units": "pixel",
+    "fields": [
+      "landmarks[].name",
+      "landmarks[].x_px",
+      "landmarks[].y_px",
+      "landmarks[].response",
+      "landmarks[].within_image"
+    ],
+    "landmarks": [
+      {
+        "name": "A",
+        "x_px": 1382.6095159328543,
+        "y_px": 1625.566475931555,
+        "response": 0.9084224700927734,
+        "within_image": true
+      },
+      {
+        "name": "ANS",
+        "x_px": 1413.2670393842272,
+        "y_px": 1594.0327990800142,
+        "response": 0.6308489441871643,
+        "within_image": true
+      },
+      {
+        "name": "Ar",
+        "x_px": 661.0957466019318,
+        "y_px": 1350.5470503121614,
+        "response": 0.6686998605728149,
+        "within_image": true
+      },
+      {
+        "name": "B",
+        "x_px": 1351.4839419268537,
+        "y_px": 2081.713083386421,
+        "response": 0.7780470252037048,
+        "within_image": true
+      },
+      {
+        "name": "Co",
+        "x_px": 707.3974187567364,
+        "y_px": 1232.0245992392302,
+        "response": 0.8158979415893555,
+        "within_image": true
+      },
+      {
+        "name": "Gn",
+        "x_px": 1299.8879314857186,
+        "y_px": 2255.388565734029,
+        "response": 0.8116922974586487,
+        "within_image": true
+      },
+      {
+        "name": "Go",
+        "x_px": 712.4103937740438,
+        "y_px": 1798.8719412125647,
+        "response": 0.1724320352077484,
+        "within_image": true
+      },
+      {
+        "name": "LIA",
+        "x_px": 1322.562640743563,
+        "y_px": 2046.1113024502993,
+        "response": 0.6939338445663452,
+        "within_image": true
+      },
+      {
+        "name": "LIT",
+        "x_px": 1453.9409953309223,
+        "y_px": 1867.755801975727,
+        "response": 1.0051525831222534,
+        "within_image": true
+      },
+      {
+        "name": "LMT",
+        "x_px": 1236.6039650794119,
+        "y_px": 1833.2903198897839,
+        "response": 0.31542447209358215,
+        "within_image": true
+      },
+      {
+        "name": "LPM",
+        "x_px": 1293.272236813791,
+        "y_px": 1841.6271191090345,
+        "response": 0.5088847875595093,
+        "within_image": true
+      },
+      {
+        "name": "Li",
+        "x_px": 1573.117328642984,
+        "y_px": 2003.1279064714909,
+        "response": 0.5004734992980957,
+        "within_image": true
+      },
+      {
+        "name": "Ls",
+        "x_px": 1135.4591876082122,
+        "y_px": 1034.2656288295984,
+        "response": 0.08411318808794022,
+        "within_image": true
+      },
+      {
+        "name": "Me",
+        "x_px": 1246.6824757307768,
+        "y_px": 2269.9572317302227,
+        "response": 0.9210394024848938,
+        "within_image": true
+      },
+      {
+        "name": "N",
+        "x_px": 1480.6033082777867,
+        "y_px": 1034.7898399457335,
+        "response": 0.6392602324485779,
+        "within_image": true
+      },
+      {
+        "name": "N`",
+        "x_px": 1498.8613626617007,
+        "y_px": 1111.4479177631438,
+        "response": 0.29860183596611023,
+        "within_image": true
+      },
+      {
+        "name": "Or",
+        "x_px": 1305.535724053625,
+        "y_px": 1282.3813784867525,
+        "response": 0.7570186853408813,
+        "within_image": true
+      },
+      {
+        "name": "PNS",
+        "x_px": 962.5570055376738,
+        "y_px": 1519.1420268267393,
+        "response": 0.6855224967002869,
+        "within_image": true
+      },
+      {
+        "name": "Pn",
+        "x_px": 1663.156756072567,
+        "y_px": 1535.2595893666148,
+        "response": 0.7486073970794678,
+        "within_image": true
+      },
+      {
+        "name": "Po",
+        "x_px": 621.8064343370497,
+        "y_px": 1203.8747541606426,
+        "response": 0.8369262218475342,
+        "within_image": true
+      },
+      {
+        "name": "Pog",
+        "x_px": 1331.645894399844,
+        "y_px": 2206.91183693707,
+        "response": 0.8495432138442993,
+        "within_image": true
+      },
+      {
+        "name": "Pog`",
+        "x_px": 1437.668883211445,
+        "y_px": 2235.6869745999575,
+        "response": 0.5341187715530396,
+        "within_image": true
+      },
+      {
+        "name": "R",
+        "x_px": 672.7843668696005,
+        "y_px": 1513.911968935281,
+        "response": 0.6140263080596924,
+        "within_image": true
+      },
+      {
+        "name": "S",
+        "x_px": 831.8349444237538,
+        "y_px": 989.5645020529628,
+        "response": 0.9042167663574219,
+        "within_image": true
+      },
+      {
+        "name": "Sn",
+        "x_px": 1538.4110127249733,
+        "y_px": 1598.7132124602795,
+        "response": 0.1724320352077484,
+        "within_image": true
+      },
+      {
+        "name": "UIA",
+        "x_px": 1331.9630478951149,
+        "y_px": 1639.1576781868935,
+        "response": 0.9336563944816589,
+        "within_image": true
+      },
+      {
+        "name": "UIT",
+        "x_px": 1445.3052592976019,
+        "y_px": 1863.2889893837273,
+        "response": 0.9042167663574219,
+        "within_image": true
+      },
+      {
+        "name": "UMT",
+        "x_px": 1148.6157567014743,
+        "y_px": 1776.970985159278,
+        "response": 0.7149621248245239,
+        "within_image": true
+      },
+      {
+        "name": "UPM",
+        "x_px": 1195.3804871742614,
+        "y_px": 1791.3033977150917,
+        "response": 0.622437596321106,
+        "within_image": true
+      }
+    ]
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 0.5122,
+    "peak_rss_mib": 268.7,
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "onnxruntime": "1.32.0",
+        "scipy": "1.15.3"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "Per-landmark response is not a calibrated probability.",
+    "Published/local audits found extreme landmark outliers despite coordinates inside image bounds; manually review every point and do not use for unattended measurements."
+  ]
+}

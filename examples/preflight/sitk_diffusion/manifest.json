@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "task": "restoration",
+  "tool": {
+    "name": "SimpleITK diffusion",
+    "version": "SimpleITK 2.5.8",
+    "checkpoint_sha256": null,
+    "id": "sitk_diffusion"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\ct_noise.nii.gz",
+    "format": "nii.gz",
+    "sha256": "3379775dd11f106b605e9334b796fddd1705f5c398b34dc1275ab4663d71191e",
+    "size_xyz_voxels": [
+      32,
+      24,
+      8
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "origin_lps_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "direction_lps": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -1088.678466796875,
+      172.46463012695312
+    ],
+    "all_finite": true
+  },
+  "preprocessing": [],
+  "parameters": {
+    "time_step": 0.03125,
+    "conductance": 3.0,
+    "iterations": 5
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\sitk_diffusion\\image.nii.gz",
+    "format": "nii.gz",
+    "sha256": "0ebbe57c6a261668238ecf62f1e3984d4d1c38ab6d3f5f6e4455df67a644e66b",
+    "coordinate_system": "LPS physical geometry preserved by SimpleITK",
+    "units": "relative_intensity",
+    "fields": [
+      "float32 voxel array",
+      "size",
+      "spacing_mm",
+      "origin_mm",
+      "direction"
+    ],
+    "size_xyz_voxels": [
+      32,
+      24,
+      8
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "origin_lps_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "direction_lps": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -1032.3758544921875,
+      115.03917694091797
+    ],
+    "all_finite": true,
+    "same_grid_as_input": true
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 0.0331,
+    "peak_rss_mib": 61.3,
+    "python": "3.11.9",
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "Generic edge-preserving smoothing only; no protocol-specific quality gain is guaranteed."
+  ]
+}

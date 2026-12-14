@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "task": "cross_modal_synthesis",
+  "tool": {
+    "name": "TotalSynth via ImpactSynth",
+    "version": "1.9.0",
+    "checkpoint_sha256": null,
+    "id": "totalsynth"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\synthrad_case2\\mr_impact_registered.nii.gz",
+    "format": "nii.gz",
+    "sha256": "d4baf8de87e0eb8f44b22ae71f4c4e4d788802ce86b52787b78c20884fd75237",
+    "size_xyz_voxels": [
+      224,
+      262,
+      167
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "origin_lps_mm": [
+      -107.0,
+      -64.5999984741211,
+      54.0
+    ],
+    "direction_lps": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -65.02264404296875,
+      740.3616333007812
+    ],
+    "all_finite": true
+  },
+  "preprocessing": [
+    "Upstream ImpactSynth/TotalSynth preprocessing, registration assumptions, normalization and model-specific resampling"
+  ],
+  "parameters": {
+    "mode": "MR",
+    "ensemble": 5,
+    "tta": 0,
+    "max_voxels": 100000,
+    "cpu_threads": 2
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\totalsynth_synthrad_case2\\prediction\\ImpactSynth\\Output\\P000\\sCT.nii.gz",
+    "format": "nii.gz",
+    "sha256": "ff60b37d8eb47d54abbfffc12220e35784f90b14ac64111c7663689e88802bcd",
+    "coordinate_system": "NIfTI physical geometry; verify against input and paired reference",
+    "units": "nominal_HU_requires_calibration",
+    "fields": [
+      "float32 CT-like volume",
+      "shape",
+      "spacing",
+      "origin",
+      "direction"
+    ],
+    "size_xyz_voxels": [
+      224,
+      262,
+      167
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "origin_lps_mm": [
+      -107.0,
+      -64.5999984741211,
+      54.0
+    ],
+    "direction_lps": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -1024.0,
+      1179.4969482421875
+    ],
+    "all_finite": true,
+    "same_grid_as_input": true
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 134.7661,
+    "peak_rss_mib": 2615.4,
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "2.4.6",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.5.0",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "impact-synth-konfai": "1.9.0",
+        "konfai": "1.9.0",
+        "torch": "2.12.0+cpu"
+      }
+    }
+  },
+  "quality": {
+    "status": "single_case_exploratory",
+    "metrics": {
+      "mae_hu": 11.21622956520743,
+      "rmse_hu": 36.52635868585752,
+      "constant_40_hu_baseline_mae_hu": 16.71027289496528,
+      "constant_40_hu_baseline_rmse_hu": 70.98945821986,
+      "n_voxels": 221184
+    },
+    "evaluation_file": "quality.json",
+    "scope": "single fixed crop from one training-split case; exploratory only"
+  },
+  "warnings": [
+    "Research-only for registered source MR within the model's brain/protocol domain; output HU must be calibrated against a paired reference.",
+    "Do not use for clinical decisions, radiotherapy planning, dose calculation, or as a replacement for acquired CT.",
+    "The local evidence is small and split-dependent; compare against a simple HU baseline and audit lesions and registration on the target cohort.",
+    "one paired case and one small crop only",
+    "training-split sample; overlap with upstream development data is unknown",
+    "HU and registration errors may dominate",
+    "not clinical, radiotherapy-planning, dose-calculation, or diagnostic evidence"
+  ]
+}

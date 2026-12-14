@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0",
+  "task": "3d_lung_nodule_detection",
+  "tool": {
+    "name": "MONAI LUNA16 RetinaNet Bundle",
+    "version": "1.6.2",
+    "checkpoint": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\cache\\focused\\monai\\models\\model.ts",
+    "checkpoint_sha256": "68afd1ed4be8d01196d575d13931dab24cc50d46a74528a47d54496ba29e2583",
+    "id": "monai_luna16"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\lung_roi.nii.gz",
+    "format": "nii.gz",
+    "sha256": "7bcc60cd5acd5fb56b217f770ace12d36e03d568986e0a22290af0f9007dbf66",
+    "shape_voxels": [
+      108,
+      108,
+      40
+    ],
+    "spacing_mm": [
+      0.703125,
+      0.703125,
+      1.25
+    ],
+    "affine_ras": [
+      [
+        0.703125,
+        0.0,
+        0.0,
+        -102.0
+      ],
+      [
+        0.0,
+        0.703125,
+        0.0,
+        -83.30000305175781
+      ],
+      [
+        0.0,
+        0.0,
+        1.25,
+        -152.75
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "preprocessing": [
+    "canonical RAS orientation",
+    "linear resampling to 0.703125 x 0.703125 x 1.25 mm when needed",
+    "HU clip [-1024, 300]",
+    "scale to [0, 1]"
+  ],
+  "parameters": {
+    "device": "cpu",
+    "score_threshold": 0.02,
+    "nms_iou": 0.22,
+    "max_detections": 300
+  },
+  "model_grid": {
+    "shape_voxels": [
+      108,
+      108,
+      40
+    ],
+    "spacing_mm": [
+      0.703125,
+      0.703125,
+      1.25
+    ],
+    "affine_ras": [
+      [
+        0.703125,
+        0.0,
+        0.0,
+        -102.0
+      ],
+      [
+        0.0,
+        0.703125,
+        0.0,
+        -83.30000305175781
+      ],
+      [
+        0.0,
+        0.0,
+        1.25,
+        -152.75
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\monai_luna16_roi\\predictions.json",
+    "format": "json",
+    "coordinate_system": "RAS physical",
+    "units": "mm",
+    "fields": [
+      "box_ras_mm",
+      "box_model_voxel",
+      "score",
+      "label_id"
+    ],
+    "detections": [
+      {
+        "box_ras_mm": [
+          -95.69654461741447,
+          -29.620567798614502,
+          -110.46904945373535,
+          -91.94487717747688,
+          -25.89871311187744,
+          -106.77946472167969
+        ],
+        "box_model_voxel": [
+          8.964914321899414,
+          76.34408569335938,
+          33.82476043701172,
+          14.300619125366211,
+          81.63739013671875,
+          36.77642822265625
+        ],
+        "score": 0.19523487985134125,
+        "label_id": 0
+      },
+      {
+        "box_ras_mm": [
+          -76.72596287727356,
+          -33.76700007915497,
+          -151.09728628396988,
+          -72.40904939174652,
+          -29.374335646629333,
+          -149.50941944122314
+        ],
+        "box_model_voxel": [
+          35.94529724121094,
+          70.44693756103516,
+          1.3221709728240967,
+          42.08490753173828,
+          76.69428253173828,
+          2.5924644470214844
+        ],
+        "score": 0.06827639043331146,
+        "label_id": 0
+      },
+      {
+        "box_ras_mm": [
+          -87.73510587215424,
+          -60.270132660865784,
+          -151.2131296992302,
+          -83.20516330003738,
+          -55.775420904159546,
+          -149.43504744768143
+        ],
+        "box_model_voxel": [
+          20.28784942626953,
+          32.75359344482422,
+          1.2294962406158447,
+          26.73043441772461,
+          39.14607238769531,
+          2.6519620418548584
+        ],
+        "score": 0.04868624359369278,
+        "label_id": 0
+      },
+      {
+        "box_ras_mm": [
+          -82.51156550645828,
+          -81.88063772022724,
+          -110.1525011062622,
+          -79.1638736128807,
+          -79.85778139531612,
+          -106.66438007354736
+        ],
+        "box_model_voxel": [
+          27.71688461303711,
+          2.01865291595459,
+          34.077999114990234,
+          32.47804641723633,
+          4.895604133605957,
+          36.86849594116211
+        ],
+        "score": 0.021382752805948257,
+        "label_id": 0
+      }
+    ]
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 1.0867,
+    "peak_rss_mib": 738.2,
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "2.4.6",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.5.0",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "monai": "1.6.2",
+        "torch": "2.12.0+cpu"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "The bundle is an example and not for diagnostic use.",
+    "Threshold and score are not clinically calibrated; full-scan CPU inference can approach/exceed a 4 GiB process-tree budget.",
+    "Validate box mapping and FROC on target scans before any use."
+  ]
+}

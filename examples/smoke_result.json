@@ -1,0 +1,33 @@
+{
+  "smoke_run": "passed",
+  "fixture": {
+    "shape_xyz": [
+      24,
+      24,
+      12
+    ],
+    "spacing_xyz_mm": [
+      0.8,
+      0.8,
+      1.5
+    ],
+    "mask_voxels": 2192
+  },
+  "n4": {
+    "call_completed": true,
+    "same_grid": true,
+    "finite": true,
+    "wall_time_s": 0.0857
+  },
+  "bspline": {
+    "call_completed": true,
+    "spacing_xyz_mm": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "finite": true,
+    "wall_time_s": 0.0152
+  },
+  "quality_interpretation": "Interface and geometry smoke check only; not model quality validation."
+}

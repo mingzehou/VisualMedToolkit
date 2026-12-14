@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "task": "restoration",
+  "tool": {
+    "name": "SimpleITK bspline",
+    "version": "SimpleITK 2.5.8",
+    "checkpoint_sha256": null,
+    "id": "sitk_bspline_baseline"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\mr_thick.nii.gz",
+    "format": "nii.gz",
+    "sha256": "4a88a86b444254e80a2849cda228f16479925fab848dd935f5845ef8e66cbbcc",
+    "size_xyz_voxels": [
+      64,
+      64,
+      22
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.0,
+      3.0
+    ],
+    "origin_lps_mm": [
+      27.1500244140625,
+      21.560823440551758,
+      -32.730709075927734
+    ],
+    "direction_lps": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      0.0,
+      197.49169921875
+    ],
+    "all_finite": true
+  },
+  "preprocessing": [],
+  "parameters": {
+    "target_spacing_mm_xyz": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "interpolator": "B-spline"
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\sitk_bspline\\image.nii.gz",
+    "format": "nii.gz",
+    "sha256": "09f5d8b78a1d9bdc48f15303285b9b2bf5bcbb3a3a3c48e5d095b85306718ac1",
+    "coordinate_system": "LPS physical geometry preserved by SimpleITK",
+    "units": "relative_intensity",
+    "fields": [
+      "float32 voxel array",
+      "size",
+      "spacing_mm",
+      "origin_mm",
+      "direction"
+    ],
+    "size_xyz_voxels": [
+      64,
+      64,
+      64
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "origin_lps_mm": [
+      27.1500244140625,
+      21.560823440551758,
+      -32.730709075927734
+    ],
+    "direction_lps": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -1.8765535354614258,
+      197.49169921875
+    ],
+    "all_finite": true,
+    "same_grid_as_input": false
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 0.0569,
+    "peak_rss_mib": 60.9,
+    "python": "3.11.9",
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "Resampling changes grid density; it does not recover acquired spatial information. Treat as an interpolation baseline."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "app": "VBoussot/ImpactSynth:MR",
+  "revision": "b8c114de2eb805a620c16c21d6b27a1af70d531e",
+  "preset": null,
+  "set": [
+    "Predictor.outputs_dataset.Tanh.OutputDataset.dataset_filename=Output:nii.gz"
+  ]
+}

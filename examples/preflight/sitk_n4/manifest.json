@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "task": "restoration",
+  "tool": {
+    "name": "SimpleITK n4",
+    "version": "SimpleITK 2.5.8",
+    "checkpoint_sha256": null,
+    "id": "sitk_n4"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\mr_bias.nii.gz",
+    "format": "nii.gz",
+    "sha256": "6a2c85b26059afdd02344652aa561e904335f31ffac42af717d2242e0c3e310d",
+    "size_xyz_voxels": [
+      48,
+      48,
+      40
+    ],
+    "spacing_xyz_mm": [
+      1.100000023841858,
+      1.2999999523162842,
+      2.0
+    ],
+    "origin_lps_mm": [
+      20.0,
+      12.0,
+      8.0
+    ],
+    "direction_lps": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      0.0,
+      158.20530700683594
+    ],
+    "all_finite": true
+  },
+  "preprocessing": [],
+  "parameters": {
+    "mask_path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\mr_mask.nii.gz",
+    "mask_sha256": "090fd0e74b606ebe0ae4543c28efa89ef522e22302dc1eddd90ef65d2dbbe07b",
+    "iterations": [
+      30,
+      20
+    ]
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\sitk_n4\\image.nii.gz",
+    "format": "nii.gz",
+    "sha256": "8b87183c29ccbe7a743931fdef220aa12c2a2ae29ec4395ddd98b6a0da1432c0",
+    "coordinate_system": "LPS physical geometry preserved by SimpleITK",
+    "units": "relative_intensity",
+    "fields": [
+      "float32 voxel array",
+      "size",
+      "spacing_mm",
+      "origin_mm",
+      "direction"
+    ],
+    "size_xyz_voxels": [
+      48,
+      48,
+      40
+    ],
+    "spacing_xyz_mm": [
+      1.100000023841858,
+      1.2999999523162842,
+      2.0
+    ],
+    "origin_lps_mm": [
+      20.0,
+      12.0,
+      8.0
+    ],
+    "direction_lps": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      0.0,
+      108.30035400390625
+    ],
+    "all_finite": true,
+    "same_grid_as_input": true
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 0.6962,
+    "peak_rss_mib": 66.7,
+    "python": "3.11.9",
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "MRI relative intensity only; output is not HU and must be reviewed for the target sequence."
+  ]
+}

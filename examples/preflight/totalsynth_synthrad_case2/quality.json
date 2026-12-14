@@ -1,0 +1,60 @@
+{
+  "dataset": "SynthRAD2023 training case 1BC021, fixed 96x96x24 crop and provided mask",
+  "evaluation": "TotalSynth full-volume output resampled in physical space onto paired CT crop grid with linear interpolation; metrics only where crop mask>0",
+  "model": "TotalSynth via ImpactSynth",
+  "parameters": {
+    "mode": "MR",
+    "ensemble": 5,
+    "tta": 0,
+    "max_voxels": 100000,
+    "cpu_threads": 2
+  },
+  "prediction_sha256": "ff60b37d8eb47d54abbfffc12220e35784f90b14ac64111c7663689e88802bcd",
+  "paired_crop_grid": {
+    "size_xyz": [
+      96,
+      96,
+      24
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "origin_lps_mm": [
+      53.0,
+      126.4000015258789,
+      125.0
+    ],
+    "direction_lps": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "metrics": {
+    "totalsynth": {
+      "mae_hu": 11.21622956520743,
+      "rmse_hu": 36.52635868585752,
+      "n_voxels": 221184
+    },
+    "constant_40_hu_baseline": {
+      "mae_hu": 16.71027289496528,
+      "rmse_hu": 70.98945821986,
+      "n_voxels": 221184
+    }
+  },
+  "quality_status": "single-case exploratory improvement over constant baseline on this fixed crop; not a general model approval",
+  "limitations": [
+    "one paired case and one small crop only",
+    "training-split sample; overlap with upstream development data is unknown",
+    "HU and registration errors may dominate",
+    "not clinical, radiotherapy-planning, dose-calculation, or diagnostic evidence"
+  ]
+}

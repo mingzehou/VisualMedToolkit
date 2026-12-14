@@ -1,0 +1,8 @@
+# Install a CPU-only PyTorch wheel first using the official PyTorch selector.
+# This file locks the adapter and shared package API versions used locally.
+numpy==2.4.6
+SimpleITK==2.5.8
+nibabel==5.5.0
+Pillow==12.2.0
+psutil==7.2.2
+ultralytics==8.4.226

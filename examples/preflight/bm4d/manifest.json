@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "task": "restoration",
+  "tool": {
+    "name": "BM4D (bm4d package)",
+    "version": "SimpleITK 2.5.8",
+    "checkpoint_sha256": null,
+    "id": "bm4d"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\ct_noise.nii.gz",
+    "format": "nii.gz",
+    "sha256": "3379775dd11f106b605e9334b796fddd1705f5c398b34dc1275ab4663d71191e",
+    "size_xyz_voxels": [
+      32,
+      24,
+      8
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "origin_lps_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "direction_lps": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -1088.678466796875,
+      172.46463012695312
+    ],
+    "all_finite": true
+  },
+  "preprocessing": [],
+  "parameters": {
+    "sigma_input_units": 4.0,
+    "intensity_unit": "HU",
+    "tile_shape_zyx": [
+      16,
+      32,
+      32
+    ],
+    "overlap_zyx": [
+      4,
+      8,
+      8
+    ]
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\bm4d\\image.nii.gz",
+    "format": "nii.gz",
+    "sha256": "c20e2d0ca85fb8ee058b419ac3a014e552104be3be0a728a32991ed4f788c9a0",
+    "coordinate_system": "LPS physical geometry preserved by SimpleITK",
+    "units": "HU",
+    "fields": [
+      "float32 voxel array",
+      "size",
+      "spacing_mm",
+      "origin_mm",
+      "direction"
+    ],
+    "size_xyz_voxels": [
+      32,
+      24,
+      8
+    ],
+    "spacing_xyz_mm": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "origin_lps_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "direction_lps": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "pixel_type": "32-bit float",
+    "value_range": [
+      -1087.2799072265625,
+      172.07333374023438
+    ],
+    "all_finite": true,
+    "same_grid_as_input": true
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 2.0927,
+    "peak_rss_mib": 115.8,
+    "python": "3.11.9",
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.4.2",
+        "Pillow": "12.3.0",
+        "psutil": "7.2.2",
+        "bm4d": "4.2.5",
+        "scipy": "1.15.3"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "BM4D processes overlapping 3D tiles; verify seam quality for the chosen tile and overlap sizes.",
+    "Upstream BM4D package is restricted to non-commercial scientific and educational use; verify current terms before reuse."
+  ]
+}

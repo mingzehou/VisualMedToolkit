@@ -1,0 +1,8 @@
+{
+  "rank": 0,
+  "mode": "tile",
+  "resample_voxels": null,
+  "patch_size": null,
+  "batch": 1,
+  "out_of_memory_restarts": 0
+}

@@ -1,0 +1,158 @@
+Predictor:
+  Model:
+    classpath: C:\Users\Administrator\AppData\Local\Temp\konfai_app_62s76pp1\UNetPlusPlus.yml
+    UNetPlusPlus:
+      outputs_criterions: None
+      parameters: None
+      ModelPatch: None
+    allow_head_resize: false
+    pretrained_from: None
+  Dataset:
+    groups_src:
+      Volume_0:
+        groups_dest:
+          MASK:
+            transforms:
+              konfai_apps.transforms:KonfAIInference:
+                repo_id: VBoussot/ImpactSeg
+                model_name: body
+                checkpoints_name:
+                - Body.pt
+                number_of_tta: 0
+                number_of_mc: 0
+                per_channel: false
+                config_overrides: None
+              Resample:
+                spacing:
+                - 1
+                - 1
+                - 3
+                inverse: false
+                shape: None
+                reference: None
+                reference_group: None
+                reference_dataset: None
+                transforms: None
+                field: None
+                field_group: None
+                align: extent
+                interpolation: None
+                fill: 0.0
+                precision: exact
+                grid: konfai
+                inverse_interpolation: None
+                antialias: None
+                inverse_fill: None
+              Dilate:
+                dilate: 5
+              Save:
+                dataset: ./Dataset:mha
+                group: None
+                scale_factors: None
+                downsample_method: None
+            patch_transforms: None
+            is_input: false
+          Volume:
+            transforms:
+              TensorCast:
+                dtype: float32
+                inverse: false
+                round: false
+              Clip:
+                min_value: -1024
+                max_value: max
+                save_clip_min: false
+                save_clip_max: false
+                mask: None
+              Resample:
+                spacing:
+                - 1
+                - 1
+                - 3
+                inverse: true
+                shape: None
+                reference: None
+                reference_group: None
+                reference_dataset: None
+                transforms: None
+                field: None
+                field_group: None
+                align: extent
+                interpolation: None
+                fill: 0.0
+                precision: exact
+                grid: konfai
+                inverse_interpolation: None
+                antialias: None
+                inverse_fill: None
+              Clip#2:
+                min_value: min
+                max_value: percentile:99.5
+                save_clip_min: false
+                save_clip_max: false
+                mask: None
+              Normalize:
+                lazy: false
+                channels: None
+                min_value: -1
+                max_value: 1
+                inverse: false
+            patch_transforms: None
+            is_input: true
+    augmentations: {}
+    Patch:
+      patch_size:
+      - 1
+      - 512
+      - 512
+      overlap: None
+      pad_value: -1
+      extend_slice: 4
+      max_voxels: 100000
+      mode: tile
+      vram_bytes_per_voxel: None
+      ram_bytes_per_voxel: None
+      placement: pad
+    subset: None
+    dataset_filenames:
+    - ./Dataset:mha
+    batch_size: 0
+    memory_budget: None
+    num_workers: None
+    pin_memory: false
+    prefetch_factor: None
+    persistent_workers: None
+  outputs_dataset:
+    Tanh:
+      OutputDataset:
+        name_class: OutputDataset
+        before_reduction_transforms:
+          UnNormalize:
+            min_value: -1024
+            max_value: 3071
+          TensorCast:
+            dtype: int16
+            inverse: false
+            round: false
+          Mask:
+            path: MASK
+            value_outside: -1024
+        after_reduction_transforms: {}
+        final_transforms: None
+        dataset_filename: Output:nii.gz
+        group: sCT
+        same_as_group: Volume_0:Volume
+        patch_combine: None
+        reduction: Mean
+        attributes: None
+        Mean: {}
+  train_name: ImpactSynth
+  manual_seed: 32
+  gpu_checkpoints: None
+  combine: Mean
+  autocast: false
+  data_log: None
+  channels_last: false
+  cudnn_benchmark: false
+  torch_compile: false
+  checkpoint_cache_gib: 1.0

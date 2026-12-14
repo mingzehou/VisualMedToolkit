@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "task": "detection",
+  "tool": {
+    "name": "Ultralytics YOLO",
+    "version": "8.4.226",
+    "checkpoint": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\weights\\focused\\polypregime_yolo26s_polypgen_seed88_best.pt",
+    "checkpoint_sha256": "1862e9829cc88a241cdfc9d8c0f5058361b0b5f526504e67dc4798e40e1da368",
+    "id": "polyp_yolo26s"
+  },
+  "input": {
+    "path": "D:\\hdn\\zju\\261130\\visual_med_toolkit_eval\\samples\\focused\\polyp_image.png",
+    "format": "png",
+    "sha256": "8396ba72ce0ca4a19059625674865d78a895fa403a97f44c539070f94ce7516d",
+    "width_px": 537,
+    "height_px": 530,
+    "channels": "RGB"
+  },
+  "preprocessing": [
+    "Ultralytics model preprocessing; imgsz=640"
+  ],
+  "parameters": {
+    "device": "cpu",
+    "confidence_threshold": 0.25,
+    "image_size": 640
+  },
+  "output": {
+    "path": "D:\\hdn\\zju\\261130\\final\\VisualMedToolkit\\examples\\preflight\\polyp_yolo26s\\predictions.json",
+    "format": "json",
+    "coordinate_system": "image_pixel; origin top-left; x right; y down",
+    "units": "pixel",
+    "fields": [
+      "xyxy_px",
+      "score",
+      "label_id",
+      "label"
+    ],
+    "detections": [
+      {
+        "xyxy_px": [
+          346.03753662109375,
+          156.0146942138672,
+          437.4564208984375,
+          256.9562072753906
+        ],
+        "score": 0.9295731782913208,
+        "label_id": 0,
+        "label": "item"
+      }
+    ]
+  },
+  "runtime": {
+    "device": "cpu",
+    "wall_time_s": 1.806,
+    "peak_rss_mib": 478.2,
+    "package_version": "1.0.0",
+    "environment": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "2.4.6",
+        "SimpleITK": "2.5.8",
+        "nibabel": "5.5.0",
+        "Pillow": "12.2.0",
+        "psutil": "7.2.2",
+        "ultralytics": "8.4.226",
+        "torch": "2.12.0+cpu"
+      }
+    }
+  },
+  "quality": {
+    "status": "not_evaluated",
+    "metrics": {}
+  },
+  "warnings": [
+    "Detector score is not a calibrated probability.",
+    "Research candidate only; validate on the target site, protocol and confirmed negative cases.",
+    "Checkpoint is user-supplied and is not redistributed in this package."
+  ]
+}

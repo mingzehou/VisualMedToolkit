@@ -1,0 +1,84 @@
+Collecting segmentation_models_pytorch
+  Downloading segmentation_models_pytorch-0.6.0-py3-none-any.whl.metadata (16 kB)
+Requirement already satisfied: huggingface-hub>=0.24 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from segmentation_models_pytorch) (0.36.2)
+Requirement already satisfied: numpy>=1.21.2 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from segmentation_models_pytorch) (2.4.6)
+Requirement already satisfied: pillow>=8.4 in d:\hdn\zju\261130\visual_med_toolkit_eval\envs\cpu\lib\site-packages (from segmentation_models_pytorch) (12.3.0)
+Requirement already satisfied: safetensors>=0.3.1 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from segmentation_models_pytorch) (0.8.0)
+Requirement already satisfied: timm>=0.9 in d:\hdn\zju\261130\visual_med_toolkit_eval\envs\cpu\lib\site-packages (from segmentation_models_pytorch) (1.0.22)
+Requirement already satisfied: torch>=1.11 in c:\users\administrator\appdata\local\programs\python\python311\lib\site-packages (from segmentation_models_pytorch) (2.12.0)
+Requirement already satisfied: torchvision>=0.12 in c:\users\administrator\appdata\local\programs\python\python311\lib\site-packages (from segmentation_models_pytorch) (0.27.0)
+Requirement already satisfied: tqdm>=4.42.1 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from segmentation_models_pytorch) (4.70.0)
+Requirement already satisfied: filelock in c:\users\administrator\appdata\roaming\python\python311\site-packages (from huggingface-hub>=0.24->segmentation_models_pytorch) (3.32.4)
+Requirement already satisfied: fsspec>=2023.5.0 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from huggingface-hub>=0.24->segmentation_models_pytorch) (2026.7.0)
+Requirement already satisfied: packaging>=20.9 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from huggingface-hub>=0.24->segmentation_models_pytorch) (26.3)
+Requirement already satisfied: pyyaml>=5.1 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from huggingface-hub>=0.24->segmentation_models_pytorch) (6.0.3)
+Requirement already satisfied: requests in c:\users\administrator\appdata\roaming\python\python311\site-packages (from huggingface-hub>=0.24->segmentation_models_pytorch) (2.34.2)
+Requirement already satisfied: typing-extensions>=3.7.4.3 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from huggingface-hub>=0.24->segmentation_models_pytorch) (4.16.0)
+Requirement already satisfied: setuptools<82 in d:\hdn\zju\261130\visual_med_toolkit_eval\envs\cpu\lib\site-packages (from torch>=1.11->segmentation_models_pytorch) (65.5.0)
+Requirement already satisfied: sympy>=1.13.3 in c:\users\administrator\appdata\local\programs\python\python311\lib\site-packages (from torch>=1.11->segmentation_models_pytorch) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in c:\users\administrator\appdata\local\programs\python\python311\lib\site-packages (from torch>=1.11->segmentation_models_pytorch) (3.6.1)
+Requirement already satisfied: jinja2 in c:\users\administrator\appdata\local\programs\python\python311\lib\site-packages (from torch>=1.11->segmentation_models_pytorch) (3.1.6)
+Requirement already satisfied: colorama in c:\users\administrator\appdata\roaming\python\python311\site-packages (from tqdm>=4.42.1->segmentation_models_pytorch) (0.4.6)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in c:\users\administrator\appdata\local\programs\python\python311\lib\site-packages (from sympy>=1.13.3->torch>=1.11->segmentation_models_pytorch) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in c:\users\administrator\appdata\local\programs\python\python311\lib\site-packages (from jinja2->torch>=1.11->segmentation_models_pytorch) (3.0.3)
+Requirement already satisfied: charset_normalizer<4,>=2 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from requests->huggingface-hub>=0.24->segmentation_models_pytorch) (3.5.1)
+Requirement already satisfied: idna<4,>=2.5 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from requests->huggingface-hub>=0.24->segmentation_models_pytorch) (3.19)
+Requirement already satisfied: urllib3<3,>=1.26 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from requests->huggingface-hub>=0.24->segmentation_models_pytorch) (2.7.0)
+Requirement already satisfied: certifi>=2023.5.7 in c:\users\administrator\appdata\roaming\python\python311\site-packages (from requests->huggingface-hub>=0.24->segmentation_models_pytorch) (2026.7.22)
+Downloading segmentation_models_pytorch-0.6.0-py3-none-any.whl (154 kB)
+   -------------------------------------- 154.6/154.6 kB 355.6 kB/s eta 0:00:00
+Installing collected packages: segmentation_models_pytorch
+Successfully installed segmentation_models_pytorch-0.6.0
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: D:\hdn\zju\261130\visual_med_toolkit_eval\envs\cpu\Scripts\python.exe -m pip install --upgrade pip
+[KonfAI] Running on CPU (2 workers)
+[KonfAI] startup 2.7 s = build 0.1 + cases 0.0 + grids 0.0 + model 0.1 + checkpoint 0.0 + setup 0.3 + launch 2.1 + other 0.0
+Scanning Prediction: CPU (46.40 %):   0%|          | 0/2 [00:00<?, ?it/s]
+Scanning Prediction: CPU (39.90 %): 100%|##########| 2/2 [00:00<00:00,  4.43it/s]
+Prediction : Memory (21.26G (66.90 %)):   0% 0/55 [00:00<?, ?it/s]
+[KonfAI] MASK: a patch cannot be read as a region, so a case is materialized whole to serve its patches. stage 0 'KonfAIInference' declares WHOLE_VOLUME: the app infers on the whole case, in a process of its own.
+[KonfAI] Volume: a patch cannot be read as a region, so a case is materialized whole to serve its patches. stage 3 'Clip' needs whole-volume statistics, but an earlier stage changes the values, and no whole-volume pass records them for it.
+[KonfAI] Volume: declare the statistic on the stage that wants it, or move that stage ahead of the one that changes the values, or cut the chain with a Save: each of the three leaves the statistic describing what the stage is handed, which is what a region needs to be read on its own.
+[KonfAI] Running on CPU (1 worker)
+Scanning Prediction: CPU (13.90 %):   0%|          | 0/1 [00:00<?, ?it/s]
+Scanning Prediction: CPU (91.80 %): 100%|##########| 1/1 [00:00<00:00, 20.16it/s]
+[KonfAI] Prediction: 1 case(s) read whole once before streaming: a stage wants a statistic of an input an earlier stage changes, which only the whole volume gives.
+Prediction : Memory (21.62G (68.00 %)):   0% 0/55 [00:00<?, ?it/s]
+[KonfAI] streaming: case 'P000' takes the whole-volume path: the case is too light for slab streaming to pay, its output being under KONFAI_STREAM_WORTH_THRESHOLD (default 0.05) of the per-rank memory budget. Reported once per reason.
+Prediction : Memory (21.65G (68.10 %)): 100% 55/55 [00:10<00:00,  1.47it/s]
+Prediction : Memory (21.65G (68.10 %)): 100% 55/55 [00:10<00:00,  5.28it/s]
+[KonfAI] prediction 10.4 s = fetch 0.1 + forward 1.7 + blend 0.0 + finalize(stream) 0.0 + finalize(case) 8.6 + drain 0.0 + other 0.1 | writer 0.0 s, waited on 7.6 s
+[KonfAI-Apps] P000: C:\Users\Administrator\AppData\Local\Temp\tmpli4cah56\Output\ImpactSeg-Body\Output\P000\Output.mha
+[KonfAI] streaming: case 'P000' takes the whole-volume path: the case is too light for slab streaming to pay, its output being under KONFAI_STREAM_WORTH_THRESHOLD (default 0.05) of the per-rank memory budget. Reported once per reason.
+Prediction : Memory (21.26G (66.90 %)):   2% 1/55 [00:19<17:12, 19.12s/it]
+Prediction : Memory (22.19G (69.80 %)):   5% 3/55 [00:22<04:49,  5.57s/it]
+Prediction : Memory (22.19G (69.80 %)):   9% 5/55 [00:26<02:43,  3.28s/it]
+Prediction : Memory (22.19G (69.80 %)):  13% 7/55 [00:29<01:57,  2.46s/it]
+Prediction : Memory (22.19G (69.80 %)):  16% 9/55 [00:33<01:37,  2.11s/it]
+Prediction : Memory (22.19G (69.80 %)):  20% 11/55 [00:36<01:26,  1.97s/it]
+Prediction : Memory (22.16G (69.70 %)):  24% 13/55 [00:40<01:19,  1.89s/it]
+Prediction : Memory (22.16G (69.70 %)):  27% 15/55 [00:44<01:14,  1.85s/it]
+Prediction : Memory (22.16G (69.70 %)):  31% 17/55 [00:47<01:09,  1.83s/it]
+Prediction : Memory (22.16G (69.70 %)):  35% 19/55 [00:51<01:05,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  38% 21/55 [00:55<01:01,  1.81s/it]
+Prediction : Memory (22.16G (69.70 %)):  42% 23/55 [00:58<00:57,  1.81s/it]
+Prediction : Memory (22.16G (69.70 %)):  45% 25/55 [01:02<00:54,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  49% 27/55 [01:05<00:50,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  53% 29/55 [01:09<00:47,  1.83s/it]
+Prediction : Memory (22.16G (69.70 %)):  56% 31/55 [01:13<00:43,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  60% 33/55 [01:16<00:39,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  64% 35/55 [01:20<00:36,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  67% 37/55 [01:24<00:32,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  71% 39/55 [01:27<00:29,  1.82s/it]
+Prediction : Memory (22.16G (69.70 %)):  75% 41/55 [01:31<00:25,  1.82s/it]
+Prediction : Memory (22.17G (69.70 %)):  78% 43/55 [01:35<00:21,  1.82s/it]
+Prediction : Memory (22.17G (69.70 %)):  82% 45/55 [01:38<00:18,  1.85s/it]
+Prediction : Memory (22.17G (69.70 %)):  85% 47/55 [01:42<00:14,  1.86s/it]
+Prediction : Memory (22.17G (69.70 %)):  89% 49/55 [01:46<00:11,  1.84s/it]
+Prediction : Memory (22.17G (69.70 %)):  93% 51/55 [01:49<00:07,  1.84s/it]
+Prediction : Memory (22.20G (69.80 %)):  96% 53/55 [01:53<00:03,  1.88s/it]
+Prediction : Memory (22.20G (69.80 %)): 100% 55/55 [01:57<00:00,  1.97s/it]
+Prediction : Memory (22.20G (69.80 %)): 100% 55/55 [01:57<00:00,  2.14s/it]
+[KonfAI] prediction 117.8 s = fetch 17.6 + forward 99.7 + blend 0.0 + finalize(stream) 0.0 + finalize(case) 0.4 + drain 0.0 + other 0.1 | writer 0.0 s, waited on 0.3 s
+[KonfAI-Apps] P000: D:\hdn\zju\261130\final\VisualMedToolkit\examples\preflight\totalsynth_synthrad_case2\prediction\ImpactSynth\Output\P000\sCT.nii.gz
+

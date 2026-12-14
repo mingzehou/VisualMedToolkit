@@ -1,0 +1,897 @@
+{
+  "catalog_version": "2.0",
+  "review_date": "2026-12-11",
+  "selection_policy": "Deduplicate by algorithm/checkpoint and task; rank only within a defined scenario. Rank by task fit and paired quality evidence first, then resource use, I/O reliability, license and maintenance. Adapter availability and quality status are recorded separately.",
+  "categories": [
+    {
+      "id": "detection_localization",
+      "label": "病灶检测与空间定位",
+      "recommendations": [
+        {
+          "tool_id": "polyp_yolo26s",
+          "scenario": "2D endoscopic polyp candidate boxes",
+          "rank": "resource-first research candidate",
+          "basis": "20.34 MB checkpoint; 38.0 s / 476.6 MiB on 612 CVC frames. Paired uncertainty does not prove accuracy superiority; no reader-confirmed negative set."
+        },
+        {
+          "tool_id": "cepha29_onnx",
+          "scenario": "Cephalometric 29-point landmarks",
+          "rank": "low-memory research candidate",
+          "basis": "CPU ONNX, about 50 s / 278 MiB for 50 cases in the cited audit; serious outliers require manual review."
+        },
+        {
+          "tool_id": "monai_luna16",
+          "scenario": "3D lung nodule candidates",
+          "rank": "research baseline only",
+          "basis": "ROI call works; full scan quality/resources do not pass a low-memory unattended-use gate."
+        }
+      ],
+      "entries": [
+        {
+          "id": "monai_luna16",
+          "name": "MONAI LUNA16 RetinaNet",
+          "card_title": "MONAI LUNA16 RetinaNet（3D病灶检测 · 研究候选）",
+          "scenario": "lung nodule 3D; use only with resource gate and target FROC review",
+          "selection_status": "conditional_research",
+          "recommendation_scope": "lung nodule 3D; use only with resource gate and target FROC review",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool monai_luna16",
+          "input": {
+            "formats": "本wrapper接收`.nii.gz`；底层Bundle基于Tensor/MetaTensor。",
+            "dimensions_channels": "3D单通道CT。",
+            "size_geometry": "必须有可解释affine；该模型路径重采样到0.703125×0.703125×1.25mm与RAS，输入肺ROI尺寸26×26×17。",
+            "required_parameters": "任务对应lung nodule；阈值及框坐标映射由adapter配置。"
+          },
+          "preprocessing": "部分自带；wrapper完成RAS、重采样、HU截断[-1024,300]、归一化[0,1]。",
+          "output": {
+            "container_dtype": "JSON浮点数组。",
+            "fields_semantics": "`box_ras_mm`格式`[xmin,ymin,zmin,xmax,ymax,zmax]`，另有模型grid voxel框、score、label、affine。mm坐标RAS；分数非经本样例校准。",
+            "sample": "`results/focused/nodule/output.json`首框`[-95.697,-29.621,-110.469,-91.945,-25.899,-106.779]`，score `0.195235`；ROI预测4框。"
+          },
+          "deployment_resource": "隔离CPU Torch/MONAI依赖；权重83.8MB；ROI 9.527s/704.9MiB。全扫描低内存adapter 27窗1031.5s/约2.80GiB RSS，SEG严格框IoU质量较差；官方512×512×192窗CPU首窗峰值4.03GiB，触及本机4GiB上限，无输出。GPU未使用。",
+          "local_evidence": "Bundle文档报告LUNA16 fold-0验证mAP(IoU0.10–0.50)=0.852、mAR0.998，但不是独立队列。metadata将其界定为示例、非诊断用途；本机官方窗口质量因4GiB上限未完成。",
+          "installation": "隔离Torch环境按MONAI官方CPU依赖安装；本机MONAI 1.6.2。需要固定并审查Torch版本，不要安装CUDA wheel。",
+          "constraints": "Bundle文档报告LUNA16 fold-0验证mAP(IoU0.10–0.50)=0.852、mAR0.998，但不是独立队列。metadata将其界定为示例、非诊断用途；本机官方窗口质量因4GiB上限未完成。",
+          "task": "MONAI LUNA16 RetinaNet（3D病灶检测 · 研究候选）",
+          "io_card": "docs/候选工具I-O规格卡.md#monai_luna16"
+        },
+        {
+          "id": "kvasir_yolo",
+          "name": "Kvasir YOLO",
+          "card_title": "Kvasir YOLO（2D息肉检测 · 新候选对照备选）",
+          "scenario": "Kvasir YOLO（2D息肉检测 · 新候选对照备选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool kvasir_yolo",
+          "input": {
+            "formats": "本wrapper PNG，Ultralytics支持常见图像。",
+            "dimensions_channels": "2D RGB，样本537×530×3。",
+            "size_geometry": "任意像素尺寸；无医学物理坐标/spacing。",
+            "required_parameters": "置信阈值；类别固定polyp。"
+          },
+          "preprocessing": "部分自带；内部letterbox到640并恢复坐标，调用者不需手动缩放。",
+          "output": {
+            "container_dtype": "JSON；浮点像素框、分数、字符串label。",
+            "fields_semantics": "xyxy像素坐标，原点左上、x向右、y向下；score[0,1]。",
+            "sample": "框`[343.872,152.841,439.336,258.715]`，score `0.951007`；掩膜框IoU `0.80791`。"
+          },
+          "deployment_resource": "隔离pip环境；52MB权重；8.4.226在CVC-ClinicDB 612帧外部序列探针CPU墙钟101.571s、峰RSS620.3MiB；8.4.223同一权重/输入逐框分数完全一致。另24帧PolypGen历史探针@0.25命中7/12、1/12标注空帧出框；非临床阴性。",
+          "local_evidence": "隔离pip环境；52MB权重；8.4.226在CVC-ClinicDB 612帧外部序列探针CPU墙钟101.571s、峰RSS620.3MiB；8.4.223同一权重/输入逐框分数完全一致。另24帧PolypGen历史探针@0.25命中7/12、1/12标注空帧出框；非临床阴性。",
+          "installation": "`pip install ultralytics==8.4.226`（独立CPU venv）；首次下载52MB checkpoint。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "Kvasir YOLO（2D息肉检测 · 新候选对照备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#kvasir_yolo"
+        },
+        {
+          "id": "polyp_yolo26s",
+          "name": "PolypRegimeBench YOLO26-S",
+          "card_title": "PolypRegimeBench YOLO26-S（2D息肉检测 · 低资源研究首选候选）",
+          "scenario": "2D endoscopy when CPU and weight size matter; not an accuracy winner",
+          "selection_status": "conditional_research",
+          "recommendation_scope": "2D endoscopy when CPU and weight size matter; not an accuracy winner",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool polyp_yolo26s",
+          "input": {
+            "formats": "PNG/JPEG等Ultralytics支持的2D图像；可输入RGB内镜帧。",
+            "dimensions_channels": "单张2D RGB；本次CVC图像均384×288，原始测试分辨率不变。",
+            "size_geometry": "可变宽高；内部letterbox到640×640，推理结果框映射回原始像素坐标。无CT/MR体素spacing或RAS/LPS物理坐标。",
+            "required_parameters": "checkpoint路径、`device`、`imgsz`及`conf`；文本prompt不参与该单类模型。"
+          },
+          "preprocessing": "部分自带；Ultralytics做读取、letterbox和张量预处理；调用方需提供合理RGB图像，不负责DICOM解码、窗宽窗位或视频抽帧策略。",
+          "output": {
+            "container_dtype": "Ultralytics Python `Results`对象，`boxes.xyxy / boxes.conf / boxes.cls`为浮点框、置信度和类别；本地wrapper保存逐图JSON。",
+            "fields_semantics": "框为原图像素`[x1,y1,x2,y2]`，不是毫米坐标；score处于0–1但未经校准；本模型类别显示为`item`，不能直接当自然语言病灶置信标签。",
+            "sample": "CVC图像`id=1`，mask派生参考框`[40,155,264,280]`；实测预测框`[80.012, 167.43, 265.297, 279.942]`，score `0.9098`、与mask派生框IoU `0.7355`。在612个阳性图、共同score阈值0.25时mask-bbox IoU≥0.5命中500/612，另有116个未匹配框和112帧未命中；29序列cluster-bootstrap recall区间0.726–0.896。所有真值框由分割mask自动外接，未读片复核；数据无阴性帧，不能估特异度或临床FPR。"
+          },
+          "deployment_resource": "`pip install ultralytics==8.4.226`；无需GPU、单模型权重20.34MB、无token。CVC-ClinicDB外部源612帧CPU墙钟38.029s、峰值进程RSS476.6MiB（模型加载+推理）；中位单帧预测59.9ms。",
+          "local_evidence": "`pip install ultralytics==8.4.226`；无需GPU、单模型权重20.34MB、无token。CVC-ClinicDB外部源612帧CPU墙钟38.029s、峰值进程RSS476.6MiB（模型加载+推理）；中位单帧预测59.9ms。",
+          "installation": "Install the detection profile in an isolated Python 3.11 CPU environment; caller supplies the trained checkpoint.",
+          "constraints": "2D endoscopy when CPU and weight size matter; not an accuracy winner",
+          "task": "PolypRegimeBench YOLO26-S（2D息肉检测 · 低资源研究首选候选）",
+          "io_card": "docs/候选工具I-O规格卡.md#polyp_yolo26s"
+        },
+        {
+          "id": "true_colon_yolo",
+          "name": "TRUE-Colon YOLOv8m",
+          "card_title": "TRUE-Colon YOLOv8m（息肉病灶检测 · 研究级多seed备选）",
+          "scenario": "TRUE-Colon YOLOv8m（息肉病灶检测 · 研究级多seed备选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool true_colon_yolo",
+          "input": {
+            "formats": "调用wrapper为PNG；Ultralytics还可接收常见栅格图像/视频源。",
+            "dimensions_channels": "单帧2D RGB；实测样本含1280×720等尺寸。",
+            "size_geometry": "可接受不同像素尺寸，推理缩放至640×640模型输入并回映射到原帧；不读取医学DICOM空间、病人坐标或spacing。",
+            "required_parameters": "类别固定`lesion`；confidence阈值（本地底层输出保存floor=0.001，再由C5选择并锁定各seed操作点）。"
+          },
+          "preprocessing": "部分自带；Ultralytics处理缩放/letterbox和像素坐标映射，调用者需提供解码后的正常RGB帧。",
+          "output": {
+            "container_dtype": "本地wrapper JSON；每条框含`xyxy_px`、`score`、`label`、对可用框真值另算的`iou`。",
+            "fields_semantics": "`xyxy_px=[x1,y1,x2,y2]`是原始图像像素坐标（左上为原点、x向右、y向下），不是mm/RAS/LPS；`score`为模型置信分数[0,1]，尚未临床校准；标签为`lesion`。",
+            "sample": "seed0在PolypGen原帧1280×720返回框`[645.399,49.578,1015.518,351.948]`，score`0.832568`，对该帧参考框IoU`0.48677`；该例未达到IoU0.5。"
+          },
+          "deployment_resource": "CPU，Ultralytics 8.4.223，seed0 52,024,267 bytes、seed42 52,024,267 bytes、seed123 103,832,394 bytes；三seed C5分别校准、C6冻结测试。新增seed0三组运行总92.36秒、峰RSS626.2 MiB；seed123三组总86.40秒、峰RSS673.4 MiB；seed42三组36/210/260帧分别6.62/35.13/43.79秒、峰RSS626.0/608.1/596.4 MiB。无需GPU。",
+          "local_evidence": "研究对照，不作临床推荐。三seed在同一C6精选帧上AP50为0.329/0.367/0.403；frame-tier Recall使用IoU>0而非IoU50，严格IoU50阳性帧命中33/90、40/90、42/90。详见[三seed真值与阈值审计](results/focused/polyp_true_colon_yolov8m_seed_robustness/output.json)和[详细质量报告](report_quality_audit.md)。",
+          "installation": "隔离环境`pip install ultralytics==8.4.223`；下载选定的官方`model.pt`到本地权重路径。许可要求需按AGPL-3.0评估。",
+          "constraints": "研究对照，不作临床推荐。三seed在同一C6精选帧上AP50为0.329/0.367/0.403；frame-tier Recall使用IoU>0而非IoU50，严格IoU50阳性帧命中33/90、40/90、42/90。详见[三seed真值与阈值审计](results/focused/polyp_true_colon_yolov8m_seed_robustness/output.json)和[详细质量报告](report_quality_audit.md)。",
+          "task": "TRUE-Colon YOLOv8m（息肉病灶检测 · 研究级多seed备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#true_colon_yolo"
+        },
+        {
+          "id": "medrov",
+          "name": "MedROV",
+          "card_title": "MedROV（开放词汇检测 · 研究备选，非低内存主力）",
+          "scenario": "MedROV（开放词汇检测 · 研究备选，非低内存主力）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "wrapper PNG；公开代码以图像输入。",
+            "dimensions_channels": "2D RGB。",
+            "size_geometry": "模型内部缩放；不含患者affine/spacing。",
+            "required_parameters": "文本类别提示字符串（本次`polyp`）。"
+          },
+          "preprocessing": "部分自带，YOLOWorld预处理和坐标映射。",
+          "output": {
+            "container_dtype": "JSON arrays。",
+            "fields_semantics": "图像像素xyxy与模型分数；本次为空，不输出置信声明。",
+            "sample": "`{\"prompt\":\"polyp\",\"hw\":[530,537],\"xyxy_px\":[],\"scores\":[],\"class_ids\":[]}`。单图漏检；不能归纳总体效果。"
+          },
+          "deployment_resource": "权重104MB；CPU成功。24帧动态原提示批次19.571s/2882.6MiB且阳性0/12；`normalize_eval`批次20.286s/2891.8MiB，@0.25为7/12阳性、3/12阴性帧出框。内置类别批次14.799s/1910.3MiB，@0.25为6/12阳性、3/12阴性标注帧出框。四种近义提示词的命中和误报差异较大，结果见质量审计报告；不能视为稳定的开放词汇定位性能。",
+          "local_evidence": "权重104MB；CPU成功。24帧动态原提示批次19.571s/2882.6MiB且阳性0/12；`normalize_eval`批次20.286s/2891.8MiB，@0.25为7/12阳性、3/12阴性帧出框。内置类别批次14.799s/1910.3MiB，@0.25为6/12阳性、3/12阴性标注帧出框。四种近义提示词的命中和误报差异较大，结果见质量审计报告；不能视为稳定的开放词汇定位性能。",
+          "installation": "官方推荐Python 3.10、`pip install -e .`、`pip install open_clip_torch==2.23.0 transformers==4.35.2`；本地以官方仓库内Ultralytics源码路径加载，建议独立隔离，Torch/Transformers锁版本。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "MedROV（开放词汇检测 · 研究备选，非低内存主力）",
+          "io_card": "docs/候选工具I-O规格卡.md#medrov"
+        },
+        {
+          "id": "biovil_t",
+          "name": "BioViL-T",
+          "card_title": "BioViL-T（胸片短语相似图 · 接口备选）",
+          "scenario": "BioViL-T（胸片短语相似图 · 接口备选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Reference only. Phrase-similarity heatmap, not a detection box or calibrated probability; no adapter in this package.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "本次胸片PNG，官方API也支持JPEG/DICOM读取。",
+            "dimensions_channels": "2D单通道胸片，转模型输入张量；本次质量样本为1024×1024。",
+            "size_geometry": "输入可为常见2D胸片栅格，模型内部resize/crop；本次带框质量审计输入1024×1024，返回heatmap与输入同尺寸像素坐标，无患者mm/affine输出。",
+            "required_parameters": "胸片影像和短语`lung opacity`。"
+          },
+          "preprocessing": "是，原图到固定crop和patch embedding；crop外位置以NaN填充。",
+          "output": {
+            "container_dtype": "similarity.npy、valid_mask.npy与JSON。",
+            "fields_semantics": "patch-text相似度，非置信概率；23.4375% crop外NaN为有效域语义，score必须和mask一同消费；peak_pixel为NumPy(row,column)。",
+            "sample": "六张1024×1024 NIH带框阳性图的heatmap均回到输入像素网格；pointing 6/6、pixel AUROC均值/中位数0.929/0.960、等面积top-score IoU均值0.463。逐例真实数组/坐标见[聚合JSON](results/focused/biovil_grounding_quality.json)；heatmap数值为相似度而非置信概率，valid_mask必须随结果消费。"
+          },
+          "deployment_resource": "CPU 13.708秒/1362MiB左右，六图pointing批次峰值约1361MiB；追加六图global提示评分整批41.867秒，三例No Finding代理评分24.819秒，GPU未用。缓存权重约551MB。",
+          "local_evidence": "CPU 13.708秒/1362MiB左右，六图pointing批次峰值约1361MiB；追加六图global提示评分整批41.867秒，三例No Finding代理评分24.819秒，GPU未用。缓存权重约551MB。",
+          "installation": "隔离cpu环境hi-ml-multimodal与Transformers 4.39.3。",
+          "constraints": "Reference only. Phrase-similarity heatmap, not a detection box or calibrated probability; no adapter in this package.",
+          "task": "BioViL-T（胸片短语相似图 · 接口备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#biovil_t"
+        },
+        {
+          "id": "cephtrace_v4",
+          "name": "CephTrace v4",
+          "card_title": "CephTrace v4（头影关键点 · 高内存研究备选）",
+          "scenario": "CephTrace v4（头影关键点 · 高内存研究备选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "PNG/JPEG；本次以NIfTI切片导出PNG。",
+            "dimensions_channels": "2D灰度，转模型所需张量。",
+            "size_geometry": "本例1935×2400；内部多阶段resize，不能直接保留NIfTI空间元数据。",
+            "required_parameters": "无。"
+          },
+          "preprocessing": "是，内部预处理及回投至原图像素。",
+          "output": {
+            "container_dtype": "JSON，25 landmarks。",
+            "fields_semantics": "`x,y`为原图像素，x右y下；置信标签非校准临床概率；无RAS/LPS患者坐标。",
+            "sample": "点S `(834.537,994.243)`，confidence_score `0.83485`。同一9例、171点共用参考核验MRE `10.682mm`、median `1.420mm`、SDR@2 `57.3%`、最大 `90.05mm`；极端误差与较好median并存，疑有点名语义映射风险，不能把该小样结果视作独立验证。"
+          },
+          "deployment_resource": "依赖ONNX Runtime及模型包；单图约7.166s/2312.3MiB；同一9例批次54.882s/2356.8MiB，CPU。",
+          "local_evidence": "依赖ONNX Runtime及模型包；单图约7.166s/2312.3MiB；同一9例批次54.882s/2356.8MiB，CPU。",
+          "installation": "`pip install onnxruntime pillow numpy scipy`并取GitHub源码与7个ONNX；本机通过源码包加载而非安装桌面应用。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "CephTrace v4（头影关键点 · 高内存研究备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#cephtrace_v4"
+        },
+        {
+          "id": "cepha29_onnx",
+          "name": "CEPHA29 INT8 ONNX",
+          "card_title": "CEPHA29 INT8 ONNX（头影关键点 · 研究备选）",
+          "scenario": "2D cephalometric landmarks with mandatory human review",
+          "selection_status": "conditional_research",
+          "recommendation_scope": "2D cephalometric landmarks with mandatory human review",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool cepha29_onnx",
+          "input": {
+            "formats": "wrapper PNG/JPEG。",
+            "dimensions_channels": "灰度转3通道RGB。",
+            "size_geometry": "内部768×768输入，模型热图192×192；需核对横竖方向，未接收spacing。",
+            "required_parameters": "无；模型固定29点标签顺序。"
+          },
+          "preprocessing": "是，官方harness resize/归一化并DARK解码，wrapper将坐标缩放回原图。",
+          "output": {
+            "container_dtype": "JSON点表，浮点像素坐标与响应分数。",
+            "fields_semantics": "`x,y`是像素坐标(x右y下)，非mm，不是RAS/LPS；通道顺序依模型卡。",
+            "sample": "输出heatmap `[29,192,192]`，每点返回原图像素坐标及heatmap响应分数；点A约`(1382.609,1625.567)`，分数`0.90842`。新增9例、171点外部小样 MRE `3.576mm`、SDR@2mm `53.8%`；病例001/400的UL点误差84.80/132.96mm，分数均为`0.084`。探索性地以响应分数<0.1标记，共4/171点，其中捕获两例严重UL错位；该阈值尚未校准，不能作为安全门。须人工复核。[逐点结果](results/focused/ceph_quality_cepha29_9case/output.json) · [聚合指标](results/focused/ceph_landmark_summary/output.json) · [CEPHA29模型卡](https://huggingface.co/MuhammadNabeelSh/cephalometry-landmarks)"
+          },
+          "deployment_resource": "onnxruntime、Pillow、NumPy、SciPy；单图1.146s/243.8MiB；9例整批7.331s/282.1MiB；权重29.7MB。作者模型卡称在 Cephalometry Studio 浏览器描点中复用，并以Aariz/CEPHA29训练；作者报告150例valid MRE 1.24mm（不能视为本机外部结果）。",
+          "local_evidence": "onnxruntime、Pillow、NumPy、SciPy；单图1.146s/243.8MiB；9例整批7.331s/282.1MiB；权重29.7MB。作者模型卡称在 Cephalometry Studio 浏览器描点中复用，并以Aariz/CEPHA29训练；作者报告150例valid MRE 1.24mm（不能视为本机外部结果）。",
+          "installation": "`pip install onnxruntime==1.26.0 pillow numpy scipy`；Windows CPU wheel可用，29.7MB ONNX。",
+          "constraints": "2D cephalometric landmarks with mandatory human review",
+          "task": "CEPHA29 INT8 ONNX（头影关键点 · 研究备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#cepha29_onnx"
+        }
+      ]
+    },
+    {
+      "id": "restoration",
+      "label": "医学图像恢复、去噪与超分",
+      "recommendations": [
+        {
+          "tool_id": "sitk_n4",
+          "scenario": "MRI bias correction",
+          "rank": "default deterministic utility",
+          "basis": "No learned weights; same-grid mask contract; keep output as relative MRI intensity."
+        },
+        {
+          "tool_id": "bm4d",
+          "scenario": "3D CT denoising comparison",
+          "rank": "conditional research choice",
+          "basis": "AAPM Mayo L506, eight 32x128x128 slabs: soft-tissue RMSE BM4D 29.336 HU vs RDDM 29.865 and BM3D 31.663; BM4D better than BM3D in 8/8 slabs and than RDDM in 7/8 (body region 3/8, 31.910 vs 31.339 HU). Comparable to RDDM without learned weights; 204.97 s total, 658.2 MiB peak RSS. Single patient; non-commercial package terms."
+        },
+        {
+          "tool_id": "bm3d",
+          "scenario": "2D/slice-wise denoising comparison",
+          "rank": "resource-aware research baseline",
+          "basis": "Slice-wise baseline; 13 LIDC ROI cases improved nodule and 2 mm boundary RMSE at sigma 10/25 HU, about 29 s / 134 MiB per case. Non-commercial package terms."
+        },
+        {
+          "tool_id": "sitk_bspline_baseline",
+          "scenario": "thick-slice MRI interpolation reference",
+          "rank": "baseline, not super-resolution",
+          "basis": "Transparent deterministic comparator. No deep SR model is recommended as a default across tested protocols."
+        },
+        {
+          "tool_id": "sitk_diffusion",
+          "scenario": "Generic 3D edge-preserving smoothing comparator",
+          "rank": "simple deterministic comparison baseline",
+          "basis": "No model weights or deep-learning runtime; local synthetic and ROI checks run. It is not protocol-specific and is not selected as an accuracy winner."
+        }
+      ],
+      "entries": [
+        {
+          "id": "synthsr",
+          "name": "SynthSR / pySynthSR",
+          "card_title": "SynthSR / pySynthSR（脑MRI超分与对比合成 · 研究用途）",
+          "scenario": "SynthSR / pySynthSR（脑MRI超分与对比合成 · 研究用途）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "NIfTI。",
+            "dimensions_channels": "脑部3D MRI，单通道/序列。",
+            "size_geometry": "可处理非等距厚层/分辨率；本例64×64×22，spacing1×1×3mm。",
+            "required_parameters": "脑MRI；`--ct`只适用于模型预设CT输出路径，不可将CT模式误解为定量sCT。"
+          },
+          "preprocessing": "是，内部空间统一、强度处理、切片增强。",
+          "output": {
+            "container_dtype": "NIfTI浮点体数据。",
+            "fields_semantics": "本次输出64×64×66、1mm RAS；范围0–255；合成T1样式，不保留原始MRI定量强度或HU。affine起点z移动约1mm，不能笼统声称原affine完整保留。",
+            "sample": "原FLAIR接口样例`same_grid=false`、`slice_jump_mean=16.0125`。另用 IXI sub-002 同病例T1配对；拟合后RMSE37.80仍劣于插值23.11。新增sub-012..015四例、96×96×64小裁块、严格同subject输入与参考复测，同ROI拟合RMSE均值46.871，插值基线28.329，SynthSR 0/4胜；5.33–5.36秒/例，RSS 1.73GiB。模型输出范围0–255，参考MRI为-39.39至293.06；重采样前预测网格162×162×100，参考160×160×96，affine原点有偏移。配对指标与局限见[质量审计报告](report_quality_audit.md#synthsr--ixi-同病例配对真值与空间强度审计)。"
+          },
+          "deployment_resource": "隔离TensorFlow环境；53.1MB权重；旧小裁块36.720s/757.7MiB；新 IXI 配对上下文裁块9.847s/3752MiB CPU；全体积在本机约4GiB RSS保护限额退出。",
+          "local_evidence": "隔离TensorFlow环境；53.1MB权重；旧小裁块36.720s/757.7MiB；新 IXI 配对上下文裁块9.847s/3752MiB CPU；全体积在本机约4GiB RSS保护限额退出。",
+          "installation": "专用环境安装`tensorflow==2.15.1 nibabel==5.4.2 numpy==1.26.4`及官方pySynthSR CLI；TF Windows版本与CPU wheel有约束，避免与Torch/NumPy 2.x环境混装。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "SynthSR / pySynthSR（脑MRI超分与对比合成 · 研究用途）",
+          "io_card": "docs/候选工具I-O规格卡.md#synthsr"
+        },
+        {
+          "id": "tesla",
+          "name": "TESLA",
+          "card_title": "TESLA（官方IXI T2配对验证 · CPU）",
+          "scenario": "TESLA（官方IXI T2配对验证 · CPU）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "官方HDF5按index轻量抽取为NPZ；推理只读取`data_B_41`，配对质量评估另读取`data_B_HR`与原生4×LR `data_B_4fold`。",
+            "dimensions_channels": "本地同split评测20张单通道切片；LR/HR插值平面为128×256，原生4×LR为32×256，逐片推理。",
+            "size_geometry": "官方1.2mm、2.4mm、4.8mm命名测试包，无独立切片affine。原始尺寸输出。",
+            "required_parameters": "模型内部输出两阶段progressive结果及最终TESLA结果；同输入比较建议同时保留双三次插值baseline。"
+          },
+          "preprocessing": "已由官方测试数据预处理；运行时不额外归一化或改变尺寸。",
+          "output": {
+            "container_dtype": "comparison.npz及JSON。",
+            "fields_semantics": "归一化MR强度。RMSE与标准scikit-image SSIM（data_range=1）按全平面计算。",
+            "sample": "早期三张切片逐例原始片段如下；扩展20张的按阶段均值、逐片优胜计数和资源记录见[`20-slice质量汇总`](results/focused/tesla_ixi_20slice_quality_summary.json)与[`20-slice真实推理JSON`](results/focused/tesla_ixi_latest20/output.json)。新版20张RMSE/SSIM均值：LR `0.048718/0.856132`，progressive `0.025623/0.946411`，final `0.026060/0.944394`；progressive在RMSE和SSIM上均20/20胜final，final较输入均20/20改善。该组是同一官方test HDF5的20张切片，切片不等于独立受试者。"
+          },
+          "deployment_resource": "当前epoch99在20张输入上CPU 485.044秒 / 1273.8MiB RSS，exit=0；旧last vs 新best版本配对仍仅原3张切片，见`tesla_checkpoint_version_comparison.json`；GPU峰值显存不适用。",
+          "local_evidence": "当前epoch99在20张输入上CPU 485.044秒 / 1273.8MiB RSS，exit=0；旧last vs 新best版本配对仍仅原3张切片，见`tesla_checkpoint_version_comparison.json`；GPU峰值显存不适用。",
+          "installation": "与TESLA卡相同，附scikit-image计算SSIM。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "TESLA（官方IXI T2配对验证 · CPU）",
+          "io_card": "docs/候选工具I-O规格卡.md#tesla"
+        },
+        {
+          "id": "sitk_bspline_baseline",
+          "name": "SimpleITK B-spline",
+          "card_title": "SimpleITK B-spline（厚层图像插值 · 基线）",
+          "scenario": "transparent comparator for thick-slice MRI; not true super-resolution",
+          "selection_status": "baseline",
+          "recommendation_scope": "transparent comparator for thick-slice MRI; not true super-resolution",
+          "adapter_status": "bundled",
+          "package_command": "visual-med run --tool sitk_bspline_baseline",
+          "input": {
+            "formats": "SimpleITK支持NIfTI、MHA/MHD、NRRD、DICOM reader等；wrapper NIfTI。",
+            "dimensions_channels": "3D单通道。",
+            "size_geometry": "需方向、origin、spacing；目标spacing参数。本例1×1×3→1mm。",
+            "required_parameters": "目标spacing。"
+          },
+          "preprocessing": "否，目标spacing和插值由调用方指定；不做强度归一化。",
+          "output": {
+            "container_dtype": "NIfTI浮点。",
+            "fields_semantics": "插值后的图像值；结构不新增、原物理强度近似保留，因边界外插可出现轻微范围差异。",
+            "sample": "64×64×64，spacing 1mm，范围`[-1.8766,197.4917]`；0.42s。"
+          },
+          "deployment_resource": "pip wheel，无权重；0.419s/71.3MiB CPU。",
+          "local_evidence": "pip wheel，无权重；0.419s/71.3MiB CPU。",
+          "installation": "`pip install SimpleITK==2.5.8`；本机Windows wheel，无编译和权重。",
+          "constraints": "transparent comparator for thick-slice MRI; not true super-resolution",
+          "task": "SimpleITK B-spline（厚层图像插值 · 基线）",
+          "io_card": "docs/候选工具I-O规格卡.md#sitk_bspline_baseline"
+        },
+        {
+          "id": "dipy_nlm",
+          "name": "DIPY NLM",
+          "card_title": "DIPY NLM（MRI去噪 · 低内存研究对照，当前参数不推荐）",
+          "scenario": "DIPY NLM（MRI去噪 · 低内存研究对照，当前参数不推荐）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "adapter读取NIfTI。",
+            "dimensions_channels": "3D单通道MRI。",
+            "size_geometry": "任意3D数组；输出由wrapper复制affine/header；推荐给mask与噪声sigma。",
+            "required_parameters": "sigma=6、patch radius=1、block radius=2、Rician=true（本测）。"
+          },
+          "preprocessing": "否；mask、sigma、Rician/Gaussian模型由调用方设定；无重采样/归一化。",
+          "output": {
+            "container_dtype": "NIfTI浮点。",
+            "fields_semantics": "原MRI相对信号强度；不是HU。",
+            "sample": "grid保持。phantom mask内RMSE `5.9890→3.9370`；IXI同病例模拟Rician σ=12 前景RMSE `11.928→10.289`，但一体素边界带RMSE `11.749→13.248`；σ=6时前景RMSE `6.006→9.543`。低噪声/边缘敏感任务不应默认滤波，四病例均值σ=6前景/边界RMSE `6.009/5.970→9.959/13.957`、σ=12 `11.950/11.772→10.656/14.516`；跨病例评估见[质量审计](report_quality_audit.md)。"
+          },
+          "deployment_resource": "pip/NumPy/SciPy依赖；无权重；phantom 0.475s/53.6MiB；IXI 96×96×64三病例、两档噪声约1.9s/102MiB每病例 CPU。",
+          "local_evidence": "pip/NumPy/SciPy依赖；无权重；phantom 0.475s/53.6MiB；IXI 96×96×64三病例、两档噪声约1.9s/102MiB每病例 CPU。",
+          "installation": "`pip install dipy==1.12.1`；本机Windows wheel可安装，依赖NumPy/SciPy/NiBabel；无权重。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "DIPY NLM（MRI去噪 · 低内存研究对照，当前参数不推荐）",
+          "io_card": "docs/候选工具I-O规格卡.md#dipy_nlm"
+        },
+        {
+          "id": "ants_nlm",
+          "name": "ANTsPy NLM",
+          "card_title": "ANTsPy NLM（MRI去噪 · 研究对照，当前参数未通过）",
+          "scenario": "ANTsPy NLM（MRI去噪 · 研究对照，当前参数未通过）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "adapter使用NIfTI。",
+            "dimensions_channels": "3D标量MRI。",
+            "size_geometry": "ANTs image方向/origin/spacing应正确；本例48×48×40，各向异性1.1×1.3×2mm。",
+            "required_parameters": "Rician，p=1,r=2。"
+          },
+          "preprocessing": "部分自带算法内部处理；mask与噪声模式/sigma由调用者判断。",
+          "output": {
+            "container_dtype": "NIfTI浮点。",
+            "fields_semantics": "相对MRI信号值；非HU。",
+            "sample": "RMSE `5.9890→3.6547`，phantom RSS约235MiB；IXI同病例模拟Rician σ=12 前景RMSE `11.928→8.853`、边界带RMSE `11.749→11.134`；σ=6时前景RMSE `6.006→7.347`。保持输入grid，低噪声时误差反增；四病例均值σ=6前景/边界RMSE `6.009/5.970→7.495/10.477`、σ=12 `11.950/11.772→9.040/11.918`；跨病例评估见[质量审计](report_quality_audit.md)。"
+          },
+          "deployment_resource": "pip隔离环境/二进制包；无权重；phantom 4.941s/237.5MiB；IXI 96×96×64三病例、两档噪声约10.5s/265MiB每病例 CPU。",
+          "local_evidence": "pip隔离环境/二进制包；无权重；phantom 4.941s/237.5MiB；IXI 96×96×64三病例、两档噪声约10.5s/265MiB每病例 CPU。",
+          "installation": "`pip install antspyx==0.6.3`；安装二进制包较大，独立环境；无权重。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "ANTsPy NLM（MRI去噪 · 研究对照，当前参数未通过）",
+          "io_card": "docs/候选工具I-O规格卡.md#ants_nlm"
+        },
+        {
+          "id": "filter2noise",
+          "name": "Filter2Noise",
+          "card_title": "Filter2Noise（CT去噪 · 不推荐部署）",
+          "scenario": "Filter2Noise（CT去噪 · 不推荐部署）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "官方demo支持`.npy`和`.dcm/.ima`，但核心模型API接收NumPy/Torch张量；本地包装还读入DICOM。",
+            "dimensions_channels": "2D单通道灰度；本地同一512×512 CT切片逐张训练。",
+            "size_geometry": "patch size 8，H/W须能被8整除；官方网络不携带患者空间模型。DICOM像素矩阵、PixelSpacing和位置由调用方保存，本地对NDCT/LDCT核对Rows、Columns、PixelSpacing、ImagePositionPatient、ImageOrientationPatient相同。",
+            "required_parameters": "每图epochs、学习率、λ、阶段数；本测epochs=500、lr=0.001、λ=400、2 stages。每个切片独立优化，体数据没有层间上下文。"
+          },
+          "preprocessing": "部分自带；demo以单张输入min-max归一化到[0,1]，但其DICOM分支直接读取`pixel_array`，未应用RescaleSlope/Intercept。本地wrapper先按DICOM slope/intercept转HU，再按LDCT该层min/max映射到[0,1]，输出逆映射回HU；这是为了保留物理数值的适配，而不是上游标准的DICOM完整I/O。",
+          "output": {
+            "container_dtype": "NumPy `.npy` 浮点数组；包装器另输出JSON指标与sigma-map摘要。没有DICOM/NIfTI空间头自动写出。",
+            "fields_semantics": "2D滤波结果回映射到输入来源HU范围；同矩阵尺寸，无患者坐标变换。sigma maps为模型逐像素预测的空间/范围滤波参数，不是置信度。",
+            "sample": "官方随仓库512² clean/noisy sample：PSNR34.984→38.796dB、SSIM0.821→0.907。真实AAPM Mayo L506 same-patient QD/FD五层：Filter2Noise whole RMSE均值35.142HU，低于input36.079但高于BM3D24.841、NLM26.710、RDDM21.048；所有评估区域0/5胜任一基线。[逐层及汇总结果](results/focused/filter2noise_mayo_paired_summary/summary.json)。"
+          },
+          "deployment_resource": "权重需求“无权重”，3638个参数；每张图都新初始化并自监督优化500轮。官方toy 512²：207.0秒/1221.9MiB；Mayo 512²五层训练优化194.2–208.2秒/层；有资源采样的三层RSS 1217.7–1221.9MiB，新增两次未采样RSS；CPU 2线程。此耗时是逐图优化+输出，不是权重预热后的单次前向延迟。",
+          "local_evidence": "权重需求“无权重”，3638个参数；每张图都新初始化并自监督优化500轮。官方toy 512²：207.0秒/1221.9MiB；Mayo 512²五层训练优化194.2–208.2秒/层；有资源采样的三层RSS 1217.7–1221.9MiB，新增两次未采样RSS；CPU 2线程。此耗时是逐图优化+输出，不是权重预热后的单次前向延迟。",
+          "installation": "独立复用CPU环境，实际安装`loguru==0.7.3`；核心依赖Torch、NumPy、scikit-image、Matplotlib。仓库全量requirements还列Gradio/xlstm用于UI和实验变体，非核心主模型推理所需。仓库许可CC BY-NC 4.0，不能按商业可部署依赖纳入。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "Filter2Noise（CT去噪 · 不推荐部署）",
+          "io_card": "docs/候选工具I-O规格卡.md#filter2noise"
+        },
+        {
+          "id": "yado_ren2n",
+          "name": "YADO ReN2N",
+          "card_title": "YADO ReN2N（结构脑MRI去噪 · 高资源研究备选）",
+          "scenario": "YADO ReN2N（结构脑MRI去噪 · 高资源研究备选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "NIfTI `.nii.gz`；官方wrapper也通过NIfTI图像及可选mask工作。",
+            "dimensions_channels": "3D结构脑MRI，单通道T1；选用checkpoint为1.0mm un-guided T1，不可泛化为任意部位/序列。",
+            "size_geometry": "测试输入96×96×64、1mm RAS；官方内部conform至SPL/模型方向，并根据mask/模型配置裁切；不是任意厚层扫描的无损直通处理。",
+            "required_parameters": "对应模型run目录、config、脑mask和正确的序列/分辨率配置；本地CPU适配将推理batch固定为1。"
+          },
+          "preprocessing": "部分自带；自动执行robust强度映射至[0,255.999]后转uint8、空间conform和模型推理。强度剪裁/量化会丢信息；mask需调用方提供并与影像同网格。",
+          "output": {
+            "container_dtype": "NIfTI `.nii.gz` uint8；日志及资源JSON另存。需用`nibabel.as_closest_canonical`从输出SPL方向回到RAS供配对评价。",
+            "fields_semantics": "输出是去噪后的MRI相对信号uint8，不是HU，也不保留输入连续强度的无损物理标定；raw轴顺序64×96×96，重定向后为96×96×64，canonical affine与本例输入精确一致。",
+            "sample": "sub-012..015四例合成Rician sigma12，mask RMSE宏平均输入11.950→YADO6.671，BM3D7.255、2D NLM8.682；YADO 4/4胜BM3D，2-voxel边界RMSE均值8.061。低噪声sigma6同四例mask RMSE YADO5.063、BM3D4.449、NLM5.244；YADO 0/4胜BM3D，边界宏平均6.112高于输入5.992。原始结果与几何见[sigma12四例summary](results/focused/yado_ixi_crosscase_summary/summary.json)和[sigma6 summary](results/focused/yado_ixi_sigma6_summary/summary.json)；不代表真实重复采集或临床病灶保真验证。"
+          },
+          "deployment_resource": "单checkpoint压缩文件1.49GB；Torch 2.2.0+cpu、MONAI1.3.0、MONAI Generative0.2.3隔离环境；四个96×96×64样本平均314.15秒/例，进程树RSS峰值2.74–2.80GiB，2线程CPU。无GPU。",
+          "local_evidence": "单checkpoint压缩文件1.49GB；Torch 2.2.0+cpu、MONAI1.3.0、MONAI Generative0.2.3隔离环境；四个96×96×64样本平均314.15秒/例，进程树RSS峰值2.74–2.80GiB，2线程CPU。无GPU。",
+          "installation": "独立`envs/yado_cpu`；需要Torch/MONAI/MONAI Generative及官方源码和权重，不能视作纯pip一行安装；作者Docker约12.4GB。本机权重下载做MD5、ZIP CRC与checkpoint SHA256校验。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "YADO ReN2N（结构脑MRI去噪 · 高资源研究备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#yado_ren2n"
+        },
+        {
+          "id": "fondue_lt",
+          "name": "FONDUE_LT",
+          "card_title": "FONDUE_LT（解剖MRI去噪 · 研究候选）",
+          "scenario": "结构脑MRI去噪",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Reference only. Improves sigma-12 Rician input but trails YADO/BM3D at sigma 6 and on boundary RMSE; code license unspecified.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": ".nii、.nii.gz、.mnc",
+            "dimensions_channels": "3D单通道解剖MRI，优先T1w。",
+            "size_geometry": "支持多分辨率，建议近等体素；keep_dims=True时保持输入网格。本次96×96×64。",
+            "required_parameters": "--keep_dims True --intensity_range_mode 2 --no_cuda；外部权重FONDUE_LT.pt。"
+          },
+          "preprocessing": "部分自带：robust rescale与逐体min-max归一化到[0,1]，三正交方向预测融合，推理后按intensity_range_mode=2映回输入强度范围。",
+          "output": {
+            "container_dtype": "3D浮点NIfTI/MNC。",
+            "fields_semantics": "去噪后的MRI相对强度，不是HU；8/8次实测保持原网格。",
+            "sample": "IXI四例Rician噪声：σ12全mask RMSE 11.950→7.032（YADO 6.671、BM3D 7.255）；σ6为5.321（YADO 5.063、BM3D 4.449）；边界RMSE σ12为8.990。"
+          },
+          "deployment_resource": "权重37.09 MB；CPU 2线程65.4–68.5 s/例，峰值RSS 620–623 MiB；无GPU。",
+          "local_evidence": "IXI sub-012..015，σ6/σ12合成Rician噪声，8/8次推理成功。",
+          "installation": "上游锁定Python 3.9/PyTorch 1.13.1；本机PyTorch 2.12需安全加载兼容wrapper。权重CC BY 4.0，代码仓库无LICENSE。",
+          "constraints": "Reference only. Improves sigma-12 Rician input but trails YADO/BM3D at sigma 6 and on boundary RMSE; code license unspecified.",
+          "task": "结构脑MRI去噪",
+          "io_card": "docs/候选工具I-O规格卡.md#fondue_lt"
+        },
+        {
+          "id": "sitk_n4",
+          "name": "SimpleITK N4",
+          "card_title": "SimpleITK N4（MRI偏置场 · 主力）",
+          "scenario": "MRI bias-field correction with same-grid mask",
+          "selection_status": "recommended",
+          "recommendation_scope": "MRI bias-field correction with same-grid mask",
+          "adapter_status": "bundled",
+          "package_command": "visual-med run --tool sitk_n4",
+          "input": {
+            "formats": "SimpleITK Image，wrapper NIfTI。",
+            "dimensions_channels": "3D MRI标量图及UInt8前景mask。",
+            "size_geometry": "影像与mask必须同shape及物理网格；本例48×48×40、1.1×1.3×2mm。",
+            "required_parameters": "同网格mask，迭代[30,20]。"
+          },
+          "preprocessing": "部分自带N4估场；mask生成、参数和输入强度准备由调用方完成。",
+          "output": {
+            "container_dtype": "NIfTI浮点校正图。",
+            "fields_semantics": "校正相对强度值；不会把MRI变成HU；沿用输入grid。",
+            "sample": "四档解析乘性偏置场s=`0.25/0.5/1.0/1.5`，mask内经单一全局比例拟合的RMSE `5.229→0.184 / 10.411→0.295 / 20.462→1.150 / 29.851→13.421`；第4档残余外层组织CV仍0.1422。另在IXI四例注入s=0.5/1场后gain-fit RMSE均值19.112→10.669、37.189→23.790（4/4改善），原始RMSE 19.567→14.621、40.800→25.377，grid全保留；零注入控制中两实现都会偏离原始输入，4例均未降低gain-fit误差，说明不可无条件调用。输出same_grid=true。比例拟合使用评估真值像素，仅是描述性指标。详见[跨病例复测](report_quality_audit.md#n4跨病例复测ix真实解剖已知乘性场4例3条件含零注入对照)。"
+          },
+          "deployment_resource": "pip wheel，无权重；最新四强度同输入sweep算法累计2.184s（外部进程2.707s；0.546s/例）、采样峰值RSS86.6MiB（体模）；另在IXI真实解剖+合成场4×3条件复测为17.55s/体、95.9MiB。",
+          "local_evidence": "pip wheel，无权重；最新四强度同输入sweep算法累计2.184s（外部进程2.707s；0.546s/例）、采样峰值RSS86.6MiB（体模）；另在IXI真实解剖+合成场4×3条件复测为17.55s/体、95.9MiB。",
+          "installation": "`pip install SimpleITK==2.5.8`；无额外权重，Windows wheel。",
+          "constraints": "MRI bias-field correction with same-grid mask",
+          "task": "SimpleITK N4（MRI偏置场 · 主力）",
+          "io_card": "docs/候选工具I-O规格卡.md#sitk_n4"
+        },
+        {
+          "id": "ants_n4",
+          "name": "ANTsPy N4",
+          "card_title": "ANTsPy N4（MRI偏置场 · 备选）",
+          "scenario": "ANTsPy N4（MRI偏置场 · 备选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "ANTs image，wrapper NIfTI。",
+            "dimensions_channels": "3D单通道MRI及mask。",
+            "size_geometry": "mask/image物理网格对应。",
+            "required_parameters": "mask；本测shrink=1、迭代[30,20]。"
+          },
+          "preprocessing": "部分自带；强度/背景mask及迭代由调用方负责。",
+          "output": {
+            "container_dtype": "NIfTI浮点。",
+            "fields_semantics": "bias-corrected MRI强度，保留输入方向和spacing，不是HU。",
+            "sample": "与SimpleITK使用同一解析乘性场四档，gain-fit RMSE `5.229→0.205 / 10.411→0.325 / 20.462→1.124 / 29.851→13.421`；中强场两方法结果接近，强场残余CV仍高。IXI四例三条件复测中，正场时ANTsPy与SimpleITK gain-fit几乎相同；零场时两者都会明显改变输入。ANTsPy用时25.33s/体、248.6MiB，高于SimpleITK的17.55s和95.9MiB。Same_grid=true；比例拟合指标仅为参考数据描述性对照。"
+          },
+          "deployment_resource": "pip ANTsPy；无权重；最新四强度同输入sweep算法累计1.345s（外部进程2.858s；0.336s/例）、采样峰值RSS239.7MiB（体模）；另在IXI真实解剖+合成场4×3条件复测为25.33s/体、248.6MiB。",
+          "local_evidence": "pip ANTsPy；无权重；最新四强度同输入sweep算法累计1.345s（外部进程2.858s；0.336s/例）、采样峰值RSS239.7MiB（体模）；另在IXI真实解剖+合成场4×3条件复测为25.33s/体、248.6MiB。",
+          "installation": "`pip install antspyx==0.6.3`；与DIPY/SimpleITK隔离无关，可单独维护；无权重。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "ANTsPy N4（MRI偏置场 · 备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#ants_n4"
+        },
+        {
+          "id": "sitk_diffusion",
+          "name": "SimpleITK曲率各向异性扩散",
+          "card_title": "SimpleITK曲率各向异性扩散（CT去噪 · 低资源研究对照，当前参数增益有限）",
+          "scenario": "only as a parameterized CT smoothing comparator",
+          "selection_status": "baseline",
+          "recommendation_scope": "only as a parameterized CT smoothing comparator",
+          "adapter_status": "bundled",
+          "package_command": "visual-med run --tool sitk_diffusion",
+          "input": {
+            "formats": "SimpleITK Image，wrapper NIfTI。",
+            "dimensions_channels": "3D scalar CT。",
+            "size_geometry": "spacing和轴向正确；时间步须满足算法稳定条件；不改变spacing。",
+            "required_parameters": "本测时间步0.03125、conductance=3、迭代5。"
+          },
+          "preprocessing": "否，窗宽、参数和临床噪声结构由调用方处理。",
+          "output": {
+            "container_dtype": "NIfTI浮点CT。",
+            "fields_semantics": "算法输出灰度近似HU，范围可漂移；同网格，需逐例检查边缘与HU。",
+            "sample": "same_grid=true；+100HU小ROI MAE `20.510→19.763HU`，提升有限。在12例真实结节ROI叠加Gaussian噪声的同源参考测试中，当前固定设置的结节RMSE宏均值σ10/25分别为10.145→41.235HU、24.337→44.166HU，12/12例均未改善；2mm边界同样未改善。只否定当前conductance=3配置，不代表算法经调参后的上限。"
+          },
+          "deployment_resource": "无权重；12个LIDC CT ROI平均0.914s/例、最高110.5MiB RSS CPU。",
+          "local_evidence": "无权重；12个LIDC CT ROI平均0.914s/例、最高110.5MiB RSS CPU。",
+          "installation": "`pip install SimpleITK==2.5.8`；无需权重/编译。",
+          "constraints": "only as a parameterized CT smoothing comparator",
+          "task": "SimpleITK曲率各向异性扩散（CT去噪 · 低资源研究对照，当前参数增益有限）",
+          "io_card": "docs/候选工具I-O规格卡.md#sitk_diffusion"
+        },
+        {
+          "id": "rddm_balanced",
+          "name": "RDDM-Balanced",
+          "card_title": "RDDM-Balanced（LDCT去噪 · 同域单患者526层质量已验证/高内存研究候选）",
+          "scenario": "RDDM-Balanced（LDCT去噪 · 同域单患者526层质量已验证/高内存研究候选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "官方单张DICOM `.IMA/.dcm`；官方CLI不是3D NIfTI reader。本地测评adapter读取NIfTI并逐层调用网络。",
+            "dimensions_channels": "二维512×512单通道CT；网络另接同形状随机噪声通道，非整卷3D推理。",
+            "size_geometry": "模型配置image_size=512；官方DICOM输入取一张切片。AAPM Mayo L506配对序列为512×512、像素间距0.7421875mm、层厚1mm、切片中心间距0.8mm；官方输出不携带完整volume affine。本地NIfTI单层adapter显式保留该slice affine；本轮批处理NPY本身不含空间头，空间信息需从配套DICOM/JSON重建。",
+            "required_parameters": "checkpoint、HU上下界；单步随机噪声和种子决定可复现输出；输入需和训练域相符（作者训练设置Mayo quarter-dose、B30、1mm）。"
+          },
+          "preprocessing": "部分自带；DICOM slope/intercept换HU，clip到`[-1024,3072]`并线性映射`[-1,1]`；没有三维重采样/跨层一致性处理。",
+          "output": {
+            "container_dtype": "官方CLI保存窗宽窗位处理TIFF和info文本；本地NIfTI适配器写float32 `512×512×1 .nii.gz`；全序列验证器另写float32 HU的`526×512×512 .npy`及JSON指标；同输入配对ROI验证器写裁回原96×96层面的float32`.nii.gz`及含3个随机seed的JSON逐例指标。",
+            "fields_semantics": "输入归一化之外的值会被clamp，输出HU有界于`[-1024,3072]`；窗口TIFF不可用于定量HU比较。LIDC数据存在−2048HU FOV填充值时必须传有效视野mask并恢复padding。",
+            "sample": "LIDC既有完整切片测试：σ25结节RMSE `24.135→18.138HU`（11/11改善）、σ10结节`9.740→9.534HU`（8/11）。新增和BM4D/BM3D共享同一结节ROI噪声块、RDDM全幅512切片推理的11例审计：σ10结节RMSE RDDM/BM4D/BM3D=`9.625/8.683/8.928HU`，RDDM只在4/11例胜BM4D；σ25=`17.274/15.620/16.697HU`，RDDM只在1/11胜BM4D，三seed内RMSE SD均值0.036/0.054HU。三种输出均保持reference结节/壳层对比度符号11/11例；RDDM平均绝对对比度偏差σ10/25为1.70/3.44HU，略高于BM4D 0.79/3.33及BM3D 0.78/3.07HU。RDDM该任务CPU三次墙钟77.016–79.228s、RSS1769.6–1789.0MiB，输入crop外上下文加固定seed噪声；source CT仍含噪且iid噪声非LDCT模型。另在AAPM Mayo L506配对526层：平均逐层MAE/RMSE/PSNR/SSIM=`13.844HU / 19.039HU / 46.787dB / 0.98079`，体内阈值RMSE `22.942HU`；同输入BM3D sigma60全图RMSE `21.759HU`、NLM sigma60 `24.210HU`、identity `31.981HU`，RDDM逐层RMSE优于这些基线526/526层。QD为投影模拟剂量，以上属单患者/有限合成实验，不代表临床泛化或病灶保真。"
+          },
+          "deployment_resource": "`pip install rddm==0.1.2`（本机CPU torch `2.12.0+cpu`；权重不随pip包安装）；balanced权重437,734,182 bytes、SHA-256 `2159638e0ba9181988a01ef910347a8378f541613ecdef2044269bde9d0b72bd`；11×2个512×512 LIDC切片CPU前向均值0.990s/切片，进程峰值RSS 1,832.7MiB；新增11例×2噪声×3随机seed同噪声crop ROI对照79.228s / 1769.6MiB；AAPM Mayo L506全526层CPU单切片流式推理544.99s、1.009s/层、采样峰值RSS 2,089.8MiB；官方单层DICOM CLI端到端3.927s、峰值RSS 3,556.2MiB。",
+          "local_evidence": "`pip install rddm==0.1.2`（本机CPU torch `2.12.0+cpu`；权重不随pip包安装）；balanced权重437,734,182 bytes、SHA-256 `2159638e0ba9181988a01ef910347a8378f541613ecdef2044269bde9d0b72bd`；11×2个512×512 LIDC切片CPU前向均值0.990s/切片，进程峰值RSS 1,832.7MiB；新增11例×2噪声×3随机seed同噪声crop ROI对照79.228s / 1769.6MiB；AAPM Mayo L506全526层CPU单切片流式推理544.99s、1.009s/层、采样峰值RSS 2,089.8MiB；官方单层DICOM CLI端到端3.927s、峰值RSS 3,556.2MiB。",
+          "installation": "Reference-only: source repository and checkpoint need separate review; not installed by the toolkit.",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "RDDM-Balanced（LDCT去噪 · 同域单患者526层质量已验证/高内存研究候选）",
+          "io_card": "docs/候选工具I-O规格卡.md#rddm_balanced"
+        },
+        {
+          "id": "bm3d",
+          "name": "BM3D",
+          "card_title": "BM3D（逐切片CT去噪 · 科研质量首选/默认部署淘汰）",
+          "scenario": "slice-wise low-resource denoising comparator; research/education terms only",
+          "selection_status": "conditional_research",
+          "recommendation_scope": "slice-wise low-resource denoising comparator; research/education terms only",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool bm3d",
+          "input": {
+            "formats": "上游API接收NumPy数组；本地脚本读NIfTI CT (`.nii.gz`)。",
+            "dimensions_channels": "上游算法单通道2D灰度；本地3D单通道切成32张2D切片，HU除以100作为算法强度尺度。",
+            "size_geometry": "单张切片尺寸可变；SimpleITK/NIfTI读取侧按原96×96×32和各向异性spacing运行，不要求统一到各向同性。",
+            "required_parameters": "`sigma_psd`；本地σ=10/25 HU，比例缩放为0.1/0.25。"
+          },
+          "preprocessing": "否；wrapper负责固定尺度缩放，调用方需选noise sigma并确定尺度，切片算法不建模层间关联。",
+          "output": {
+            "container_dtype": "Python NumPy float32数组，wrapper写NIfTI浮点图像。",
+            "fields_semantics": "重建HU近似原单位；13例同源合成噪声下σ10/25HU结节与2mm边界RMSE均13/13改善；synthetic iid Gaussian，不代表真实LDCT。",
+            "sample": "13例同输入σ10/25HU结节RMSE均值 `10.128→8.717 HU` / `24.425→16.822 HU`；两档核心与2mm边界RMSE均13/13改善；对比度均值变化−0.024%/−0.063%（BM4D结节-0–6mm壳层对比变化−0.028%/−0.075%），同网格。仅为合成iid Gaussian实验，源CT本身含采集噪声。"
+          },
+          "deployment_resource": "`pip install bm3d==4.0.3`（含bm4d依赖；CPU可运行）；无权重。13个96×96×32病例平均runner墙钟29.048s、最高134.0MiB RSS，CPU；网格/affine保留。",
+          "local_evidence": "`pip install bm3d==4.0.3`（含bm4d依赖；CPU可运行）；无权重。13个96×96×32病例平均runner墙钟29.048s、最高134.0MiB RSS，CPU；网格/affine保留。",
+          "installation": "Install the isolated restoration profile (bm3d==4.0.3); upstream license restricts use to non-commercial science/education.",
+          "constraints": "slice-wise low-resource denoising comparator; research/education terms only",
+          "task": "BM3D（逐切片CT去噪 · 科研质量首选/默认部署淘汰）",
+          "io_card": "docs/候选工具I-O规格卡.md#bm3d"
+        },
+        {
+          "id": "bm4d",
+          "name": "BM4D",
+          "card_title": "BM4D（3D CT去噪 · 研究性补充对照，不进入默认部署）",
+          "scenario": "3D CT paired-reference research comparator; tiled CPU adapter; research/education terms only",
+          "selection_status": "conditional_research",
+          "recommendation_scope": "3D CT paired-reference research comparator; tiled CPU adapter; research/education terms only",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool bm4d",
+          "input": {
+            "formats": "BM4D API接收NumPy体数据；Mayo配对wrapper输入DICOM目录和RDDM参考`.npy`，另有LIDC质量验证wrapper读取`.nii.gz`。",
+            "dimensions_channels": "单通道3D灰度，数组顺序`[z,y,x]`；Mayo使用32×128×128 HU体块，LIDC验证使用96×96×32 NIfTI crop。",
+            "size_geometry": "未要求固定尺寸，但建议使用物理间距近似一致体素；BM4D本体只读数组，不读取DICOM/NIfTI affine。调用端负责配对、方向、spacing与空间头维护。",
+            "required_parameters": "`sigma_psd`和profile；wrapper用`--sigma-hu`指定BM4D噪声强度，`--bm3d-sigma-hu`独立控制2D比较基线（默认100HU），避免参数敏感性比较时两者同时变化；本地采用`profile=\"np\"`完整实现。"
+          },
+          "preprocessing": "部分自带（协同滤波）；不做DICOM读写、重采样、窗宽窗位或HU转换。本地按HU/100缩放，参数sigma=100HU；真实噪声通常非平稳/非高斯，需谨慎解释。",
+          "output": {
+            "container_dtype": "BM4D API返回NumPy数组；Mayo wrapper保存数组及指标JSON，LIDC wrapper将预测写为float32`.nii.gz`并将分区质量写入`quality.json`。",
+            "fields_semantics": "本地按`*100`映回HU，输出保持输入数组形状；LIDC NIfTI wrapper沿用源affine/header并复核same-grid，Mayo数组wrapper的DICOM几何由外部manifest保存。",
+            "sample": "L506 held-out病例8个32×128×128空间slab病例等权软组织RMSE `51.697 (QD)→29.336 (BM4D) HU`，BM3D `31.663`、RDDM `29.865 HU`；body均值BM4D `31.910`、RDDM `31.339 HU`。BM4D对2D BM3D两区域均8/8 slab胜；相对RDDM软组织7/8胜、body 3/8胜。此前新增的头端0–32层中RDDM两区域均优于BM4D，提示空间位置敏感。另13个LIDC正结节crop的受控iid噪声配对结果及HU边界代理见[质量审计](report_quality_audit.md#bm4d-bm3d-rddm-paired-reference横向评测扩至8个空间slab2026-12-04)；L506的八段全来自一患者、参考CT仍含噪、无病灶/读片真值，不推出临床优势。"
+          },
+          "deployment_resource": "`pip install bm4d==4.2.5`；CPU，无权重；Mayo 32×128×128体积全复跑中算法4.41–6.52秒/段，八段总runner墙钟204.97秒、峰RSS658.2MiB；另13个96×96×32 LIDC crop配对任务峰RSS 381.0MiB，runner平均墙钟18.018秒/例（新增case13为11.566秒；CPU）。该二进制包有非商业许可限制，不适合未经授权纳入商业部署。",
+          "local_evidence": "`pip install bm4d==4.2.5`；CPU，无权重；Mayo 32×128×128体积全复跑中算法4.41–6.52秒/段，八段总runner墙钟204.97秒、峰RSS658.2MiB；另13个96×96×32 LIDC crop配对任务峰RSS 381.0MiB，runner平均墙钟18.018秒/例（新增case13为11.566秒；CPU）。该二进制包有非商业许可限制，不适合未经授权纳入商业部署。",
+          "installation": "Install the isolated restoration profile (bm4d==4.2.5); upstream license restricts use to non-commercial science/education.",
+          "constraints": "3D CT paired-reference research comparator; tiled CPU adapter; research/education terms only",
+          "task": "BM4D（3D CT去噪 · 研究性补充对照，不进入默认部署）",
+          "io_card": "docs/候选工具I-O规格卡.md#bm4d"
+        },
+        {
+          "id": "skimage_nlm",
+          "name": "scikit-image NLM",
+          "card_title": "scikit-image NLM（逐切片CT去噪 · 低资源条件性备选）",
+          "scenario": "scikit-image NLM（逐切片CT去噪 · 低资源条件性备选）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "NumPy数组；本地wrapper读取`.nii.gz`。",
+            "dimensions_channels": "本地逐张2D单通道切片；保持HU量级浮点数据。",
+            "size_geometry": "可变2D尺寸；不改NIfTI的spacing/affine。",
+            "required_parameters": "噪声标准差、patch参数；参数需和真实噪声估计相符。"
+          },
+          "preprocessing": "不自动做DICOM窗宽窗位；本地按HU估计并传入Gaussian sigma，逐轴切片。",
+          "output": {
+            "container_dtype": "NumPy float32，wrapper写浮点NIfTI。",
+            "fields_semantics": "估计的去噪HU；输出网格、affine与输入一致。",
+            "sample": "13例下σ10结节RMSE `10.128→10.215 HU`（2/13例改善）；σ25 `24.425→23.109 HU`（9/13例改善）。快速但效果依赖噪声幅度；不要无条件处理低噪CT。"
+          },
+          "deployment_resource": "CPU、无权重；13个96×96×32病例平均`0.810s/例`、最高`86.3MiB RSS`，输出同grid。",
+          "local_evidence": "CPU、无权重；13个96×96×32病例平均`0.810s/例`、最高`86.3MiB RSS`，输出同grid。",
+          "installation": "Reference-only in the current dispatcher; use the audited isolated research environment if reproducing the comparison.",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "scikit-image NLM（逐切片CT去噪 · 低资源条件性备选）",
+          "io_card": "docs/候选工具I-O规格卡.md#skimage_nlm"
+        },
+        {
+          "id": "bm3dornl",
+          "name": "bm3dornl",
+          "card_title": "bm3dornl（新近断层伪影滤波 · 未完成适配验证）",
+          "scenario": "bm3dornl（新近断层伪影滤波 · 未完成适配验证）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "NumPy二维/三维数组sinogram；不是DICOM/NIfTI直接模型接口。",
+            "dimensions_channels": "2D sinogram或3D堆栈。",
+            "size_geometry": "要求输入按投影/探测器几何组织；与病人坐标CT volume不可直接等同。",
+            "required_parameters": "噪声sigma与generic/streak模式。"
+          },
+          "preprocessing": "需调用方完成sinogram构建/归一化和几何约定。",
+          "output": {
+            "container_dtype": "预期返回NumPy数组；本地未运行，不能给出实际输出样例或资源数。",
+            "fields_semantics": "sinogram伪影抑制结果，而非本次HU体数据去噪输出。",
+            "sample": "未实测；不纳入当前工具推荐。即使未来可运行，也只适用于具备投影几何的sinogram，不可直接处理常规NIfTI体图。"
+          },
+          "deployment_resource": "无权重；要求Python≥3.12，但官方只列Linux x86_64与macOS ARM64。机器有Python 3.12.15，仍是Windows；本地实际执行`pip download --no-deps --only-binary=:all: bm3dornl==0.12.1`返回exit 1、无匹配wheel且未下载；官方支持平台仅Linux x86_64/macOS ARM64。当前也无WSL发行版、Docker、Rust/cargo，源码构建需Pixi/Rust。未安装/未运行算法；详见质量审计中的本机wheel探测。PyPI显示0.12.1近月发布，不能据此当作CT体图去噪工具：设计输入是归一化sinogram。",
+          "local_evidence": "无权重；要求Python≥3.12，但官方只列Linux x86_64与macOS ARM64。机器有Python 3.12.15，仍是Windows；本地实际执行`pip download --no-deps --only-binary=:all: bm3dornl==0.12.1`返回exit 1、无匹配wheel且未下载；官方支持平台仅Linux x86_64/macOS ARM64。当前也无WSL发行版、Docker、Rust/cargo，源码构建需Pixi/Rust。未安装/未运行算法；详见质量审计中的本机wheel探测。PyPI显示0.12.1近月发布，不能据此当作CT体图去噪工具：设计输入是归一化sinogram。",
+          "installation": "Reference-only; audited Windows/Python compatibility and sinogram task do not match the current toolkit adapter.",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "bm3dornl（新近断层伪影滤波 · 未完成适配验证）",
+          "io_card": "docs/候选工具I-O规格卡.md#bm3dornl"
+        }
+      ]
+    },
+    {
+      "id": "cross_modal_synthesis",
+      "label": "跨模态转换与医学对比度合成",
+      "recommendations": [
+        {
+          "tool_id": "totalsynth",
+          "scenario": "registered brain MR to synthetic CT in audited IMPACT protocol",
+          "rank": "research-only conditional candidate",
+          "basis": "Five-fold ensemble lower than single fold on 7/7 cerebrovascular cases (soft-tissue MAE 49.81 vs 51.43 HU) but above a constant 40 HU baseline (27.32 HU); SynthRAD2023 case 1BC021 crop: MAE 11.216 HU vs baseline 16.710 HU. Research use only; not for dose calculation."
+        }
+      ],
+      "entries": [
+        {
+          "id": "totalsynth",
+          "name": "TotalSynth / ImpactSynth",
+          "card_title": "TotalSynth / ImpactSynth（MRI/CBCT→合成CT · 研究候选）",
+          "scenario": "registered brain MR to synthetic CT in the audited protocol only; not clinical or dose use",
+          "selection_status": "conditional_research",
+          "recommendation_scope": "registered brain MR to synthetic CT in the audited protocol only; not clinical or dose use",
+          "adapter_status": "optional_dependency",
+          "package_command": "visual-med run --tool totalsynth",
+          "input": {
+            "formats": "上游称DICOM、NIfTI、NRRD、MHA。",
+            "dimensions_channels": "3D单通道MRI（目标是合成CT）或CBCT（选择对应app）；MRI须保留实际采集强度和序列/部位信息。术前CE-T1W头部外部sub-18可推理，但软组织质量测试未通过，不能当成广义脑MRI支持证据。",
+            "size_geometry": "本地可处理384×384×376、0.5mm各向同性体积；内部进行重采样/patch并映回输入网格。实际推理须保留正确NIfTI affine、spacing及FOV；不得先裁成小patch后假定结果等同全视野。",
+            "required_parameters": "MR / CBCT app、指定checkpoint/ensemble折数、TTA与CPU/GPU；QA时还需同患者已配准参考CT及可选mask。"
+          },
+          "preprocessing": "是，模型应用负责重采样、body mask、强度截断/归一化与patch后处理；要求调用方提供原始MRI强度，不能自行HU映射。MRI对比、部位和放疗采集域可能造成域偏移。",
+          "output": {
+            "container_dtype": "sCT NIfTI/Slicer volume；本机`.nii.gz`实测float32。启用不确定性时额外保留推理栈/不确定性结果。",
+            "fields_semantics": "输出意图为HU的合成CT，NIfTI保留输入affine和spacing；same-grid不保证患者级配准准确，也不保证各模态 HU 误差合格。需用同患者参考CT分层核验HU。",
+            "sample": "小型I/O NIfTI为64×64×22、1×1×3mm、RAS，HU[-1024,1132]，same_grid=true。SynthRAD两例CV_3开发验证slab输出same-grid，软组织MAE30.50/37.11HU（高于40HU常数25.88/27.31）。Zenodo外部脑血管CE-T1W 0.5mm体积保持输入affine/spacing；本次sub-14 CV_0全区body MAE120.63HU、软组织MAE/RMSE52.35/129.76HU；五折TTA0全区117.63HU、软组织51.79/126.12HU，仍差于常数40HU软组织MAE26.26。五折TTA0输出float32，shape 440×440×376，HU范围[-1024,1581.24]；五折TTA2范围[-1024,1557.10]，同网格。无病灶标注/剂量验证；该外部CE-T1质量未通过，不等于工具在作者放疗域整体失败。详见[六例外部汇总](results/focused/impact_external_sixcase_summary/summary.json)、[五折实测](results/focused/totalsynth_mr_sub14_ensemble5_cached/quality.json)和[TTA配置对比](results/focused/totalsynth_tta_configuration_comparison.json)。"
+          },
+          "deployment_resource": "单fold权重104.46MB；5折共522.32MB。上游推荐5折ensemble、TTA=2；本机当前`impact-synth-konfai==1.9.0`，MR app revision `b8c114de2eb805a620c16c21d6b27a1af70d531e`。CPU CV_0/TTA0全量sub-14为114.837s/2562.1MiB；五折/TTA0缓存全量407.969s/2386.9MiB。首次下载模型后五折运行首次尝试在600s时限、推理94%处中断；权重缓存后完成。完整官方5-fold/TTA=2已在sub-14同病例实测：1106.985s/2448.3MiB；相对5-fold/TTA0的407.969s/2386.9MiB，软组织MAE仅改善0.62HU、body/bone略恶化，且软组织MAE仍远差于常数40HU基线26.26HU。上游24GB GPU单折约24s、系统RAM约2GB为作者参考值，不等于本机实测。",
+          "local_evidence": "单fold权重104.46MB；5折共522.32MB。上游推荐5折ensemble、TTA=2；本机当前`impact-synth-konfai==1.9.0`，MR app revision `b8c114de2eb805a620c16c21d6b27a1af70d531e`。CPU CV_0/TTA0全量sub-14为114.837s/2562.1MiB；五折/TTA0缓存全量407.969s/2386.9MiB。首次下载模型后五折运行首次尝试在600s时限、推理94%处中断；权重缓存后完成。完整官方5-fold/TTA=2已在sub-14同病例实测：1106.985s/2448.3MiB；相对5-fold/TTA0的407.969s/2386.9MiB，软组织MAE仅改善0.62HU、body/bone略恶化，且软组织MAE仍远差于常数40HU基线26.26HU。上游24GB GPU单折约24s、系统RAM约2GB为作者参考值，不等于本机实测。",
+          "installation": "`pip install impact-synth-konfai==1.9.0`；随KonfAI引入PyTorch与辅助包，独立环境。CPU需显式`--cpu 2`；首次CLI自动从Hugging Face拉取模型资源，下载时间计入冷启动。",
+          "constraints": "registered brain MR to synthetic CT in the audited protocol only; not clinical or dose use",
+          "task": "TotalSynth / ImpactSynth（MRI/CBCT→合成CT · 研究候选）",
+          "io_card": "docs/候选工具I-O规格卡.md#totalsynth"
+        },
+        {
+          "id": "yoda_t1_flair",
+          "name": "YODA rs_FLAIR_from_T1",
+          "card_title": "YODA rs_FLAIR_from_T1（T1→FLAIR对比度合成 · 研究候选）",
+          "scenario": "脑MRI T1→FLAIR对比度合成",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Reference only. Mixed image-similarity results against the registered T1 baseline; about 350 s and 2.7–3.3 GiB per CPU run.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "NIfTI（.nii.gz）。",
+            "dimensions_channels": "3D单通道已配准T1 MRI；模型按2.5D切片组织。",
+            "size_geometry": "需与权重配置的序列约定一致；示例T1为224×320×320、0.8 mm。多序列任务须先共配准。",
+            "required_parameters": "权重目录、checkpoint、配置文件；--axial_only与--crop改变推理路径与覆盖范围。"
+          },
+          "preprocessing": "部分自带：按配置做强度rescale、切片组织与可选裁剪；配准和输出回参考网格由调用方完成。",
+          "output": {
+            "container_dtype": "uint8 NIfTI，224³、约1 mm的裁剪模型网格。",
+            "fields_semantics": "conform 0–255域的合成FLAIR灰度；无概率字段；affine与原图完整网格不同，需按物理空间重采样。",
+            "sample": "官方示例：RMSE 26.232→24.687、MAE 16.825→11.567（相对配准T1基线），相关系数0.898→0.875；OpenNeuro ON00400：RMSE 42.937→40.546，MAE 22.895→25.211。"
+          },
+          "deployment_resource": "checkpoint约408.5 MiB；CPU推理约351–360 s/例，峰值RSS 2.7–3.3 GiB；无GPU。",
+          "local_evidence": "官方示例1例与OpenNeuro ds005752健康对照4例；均为SimpleITK刚性近似配准，无病灶真值。",
+          "installation": "CPU PyTorch隔离环境，需对设备选择和torch.load(map_location='cpu')做小适配；官方容器约11.5 GB。权重CC BY 4.0，代码Apache-2.0。",
+          "constraints": "Reference only. Mixed image-similarity results against the registered T1 baseline; about 350 s and 2.7–3.3 GiB per CPU run.",
+          "task": "脑MRI T1→FLAIR对比度合成",
+          "io_card": "docs/候选工具I-O规格卡.md#yoda_t1_flair"
+        },
+        {
+          "id": "haca3_plus",
+          "name": "HACA3+",
+          "card_title": "HACA3+（三方向与学习式融合 · 分进程完整计算）",
+          "scenario": "HACA3+（三方向与学习式融合 · 分进程完整计算）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "脑MRI NIfTI，融合使用三份上游NIfTI。",
+            "dimensions_channels": "3D单通道，三个方向重建，batch 2。",
+            "size_geometry": "官方要求MNI 1mm、192×224×192。本例为64³ FLAIR crop，输出扩展并复制原点，禁止按同网格叠加。",
+            "required_parameters": "theta=[0.5,0.5]，eta默认[0.3,0.5]，融合缩放1000。"
+          },
+          "preprocessing": "部分。上游padding与强度归一，域适配需配准和相应预处理。",
+          "output": {
+            "container_dtype": "三方向NIfTI、学习式融合NIfTI及JSON。",
+            "fields_semantics": "非定量MRI相对强度，latent对比度参数没有特定序列标定。",
+            "sample": "HACA3+融合输出JSON记录输入/输出网格、融合模式与产物路径；实际NIfTI和资源记录见`results/focused/haca_split_fusion/`。"
+          },
+          "deployment_resource": "CPU，方向推理156.097秒、融合7.352秒，总计163.449秒；进程树峰值RSS 3457.5MiB，exit=0；GPU峰值显存不适用。",
+          "local_evidence": "CPU，方向推理156.097秒、融合7.352秒，总计163.449秒；进程树峰值RSS 3457.5MiB，exit=0；GPU峰值显存不适用。",
+          "installation": "作者建议Singularity；本机从源码pip隔离环境运行。该结果只验证64³非MNI测试裁块的执行与I/O，不是适用域质量通过；官方MNI 1mm输入要求和许可需先解决。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "HACA3+（三方向与学习式融合 · 分进程完整计算）",
+          "io_card": "docs/候选工具I-O规格卡.md#haca3_plus"
+        },
+        {
+          "id": "maskgan",
+          "name": "MaskGAN",
+          "card_title": "MaskGAN（MRI↔CT跨模态 · 可推理但定量质量未通过）",
+          "scenario": "MaskGAN（MRI↔CT跨模态 · 可推理但定量质量未通过）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "基础wrapper读取两份NIfTI；另有`maskgan_synthrad_slab.py`读取配对MR/CT/mask NIfTI，并逐片推理一个24层轴位slab。",
+            "dimensions_channels": "2D单通道，resize为224×224。",
+            "size_geometry": "基础官方wrapper输出224×224且无患者affine/spacing；本次配对QA wrapper把逐层预测映回输入243×271×24网格并复制CT affine，仅用于对齐评价，不恢复网络丢失的细节。",
+            "required_parameters": "MRI输入与CT输入，分别调用G_A和G_B。"
+          },
+          "preprocessing": "部分。MRI裁剪到[0,2000]，CT按[-800,2000] HU裁剪，缩放至[-1,1]，输出按官方evaluation.py区间回映。",
+          "output": {
+            "container_dtype": "基础双向推理为两个224×224 float32 NPY、预览PNG与JSON；配对slab QA另写预测float32 NPY/NIfTI（沿用CT affine）与压缩NPZ。",
+            "fields_semantics": "MRI→CT数值按模型标称HU回映；CT→MRI为相对强度。",
+            "sample": "两个24层配对全slab结果见[`1BC021`](results/focused/maskgan_synthrad_case2_slab/output.json)与[`1BC066`](results/focused/maskgan_synthrad_case3_slab/output.json)：全mask MAE 209.37/225.33HU，软组织78.61/86.14HU，骨区797.94/762.80HU。单切片基础输出样例："
+          },
+          "deployment_resource": "CPU，原双向单张小样2.909秒 / 444.6MiB；1BC021/1BC066配对24层slab分别10.792/11.127秒、545.2/548.9MiB，exit=0；GPU峰值显存不适用。",
+          "local_evidence": "CPU，原双向单张小样2.909秒 / 444.6MiB；1BC021/1BC066配对24层slab分别10.792/11.127秒、545.2/548.9MiB，exit=0；GPU峰值显存不适用。",
+          "installation": "现有Torch CPU、NiBabel、Pillow。直接实例化官方生成器，省去训练框架和Apex导入。",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "MaskGAN（MRI↔CT跨模态 · 可推理但定量质量未通过）",
+          "io_card": "docs/候选工具I-O规格卡.md#maskgan"
+        },
+        {
+          "id": "med2transformer",
+          "name": "Med2Transformer",
+          "card_title": "Med2Transformer（跨模态合成：脑 MRI→CT · 研究候选 / 不进低内存主力）",
+          "scenario": "Med2Transformer（跨模态合成：脑 MRI→CT · 研究候选 / 不进低内存主力）",
+          "selection_status": "not_selected",
+          "recommendation_scope": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "adapter_status": "reference_only",
+          "package_command": null,
+          "input": {
+            "formats": "作者脚本读取 NIfTI .nii.gz；患者目录要求 mr.nii.gz 和二值 mask.nii.gz，可选 ct.nii.gz 仅供脚本内参考指标计算。",
+            "dimensions_channels": "3D 单通道 MRI 强度体；单通道二值 ROI/body mask。模型按约48×128×128的3D块处理；作者内部张量/轴顺序为 Z,Y,X，而 NIfTI 文件数组通常呈 X,Y,Z。",
+            "size_geometry": "整例尺寸必须容纳48×128×128块；MRI与mask形状匹配。为有效质量对照，MR、CT、mask须在相同解剖物理空间且 affine/spacing/origin/direction 一致。作者原入口不会替调用方完成可靠的跨模态配准。本地真实质量测试先应用公开 SynthRAD2023 IMPACT MR→planning-CT变换，并核验其落在CT固定网格；输入是1mm等体素样例，不能据此声称模型对任意spacing稳健。",
+            "required_parameters": "模型任务 Med2Transformer、patch深度48、平面尺寸128、稀疏度 disx；MRI/CT配对评分还需对齐后的真值CT。脚本默认会把CT作为推理测试集的可选标签使用，不应将其误认为纯无标签部署接口已经过验证。"
+          },
+          "preprocessing": "**部分自带**。官方入口从mask中抽样patch坐标、裁剪并按作者实现将MRI强度归一化到[0,255]模型输入；会限制输出到约[-1000,2000 HU]。不做DICOM读取、方向统一、跨模态配准、可靠HU校准或完整物理空间一致性验证。调用方须先转为NIfTI、完成配准、确认mask非空并核查MRI强度分布与作者训练预处理匹配。",
+          "output": {
+            "container_dtype": "每例输出 NIfTI-1 .nii.gz，命名 <case>_predCT.nii.gz；图像预测为单通道浮点体。作者控制台另打印 MAE、SSIM、PSNR 文本；质量复算和patch坐标由本地验证适配器写入 JSON。",
+            "fields_semantics": "强度按作者代码映射为名义HU（截断范围约−1000…2000），不代表经CT扫描仪/剂量学验证的可互换HU校准。坐标属于NIfTI物理空间；本地输入MR已注册到planning CT网格时，输出逐patch写回该网格。稀疏运行未预测区域不构成模型输出，不能用补零体误差代表全体积。",
+            "sample": "results/focused/med2transformer_1bc014_impact_registered_sparse/quality.json中的真实结果片段：case 1BC014、8个patch、mask coverage 0.6685775698；覆盖mask MAE 88.4989 HU，空气MAE 94.0847 HU，软组织MAE 47.6508 HU，骨MAE 251.4501 HU。同一真实软组织区域常数40 HU基线MAE 42.1933 HU，因此本例软组织指标未胜过简单基线。三病例共同物理patch并集对照见 med2transformer_registered_common_patch_3case_compare.json。"
+          },
+          "deployment_resource": "Sparse patch inference only; CPU full-volume prediction is slow and patch coverage is incomplete.",
+          "local_evidence": "results/focused/med2transformer_1bc014_impact_registered_sparse/quality.json中的真实结果片段：case 1BC014、8个patch、mask coverage 0.6685775698；覆盖mask MAE 88.4989 HU，空气MAE 94.0847 HU，软组织MAE 47.6508 HU，骨MAE 251.4501 HU。同一真实软组织区域常数40 HU基线MAE 42.1933 HU，因此本例软组织指标未胜过简单基线。三病例共同物理patch并集对照见 med2transformer_registered_common_patch_3case_compare.json。",
+          "installation": "Reference-only; use the original model environment and external checkpoint; no standardized adapter is exposed.",
+          "constraints": "Retained for comparison only; the detailed I/O card records why it did not enter the selected runnable set.",
+          "task": "Med2Transformer（跨模态合成：脑 MRI→CT · 研究候选 / 不进低内存主力）",
+          "io_card": "docs/候选工具I-O规格卡.md#med2transformer"
+        }
+      ]
+    }
+  ]
+}
